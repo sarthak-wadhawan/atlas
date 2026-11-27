@@ -21,6 +21,7 @@ import calculations
 import market_events
 import momentum
 import atlas_auth
+import cloud_store
 
 ROOT=Path(__file__).resolve().parent
 DB=ROOT/'data'/'research.sqlite3'
@@ -114,6 +115,7 @@ def db_open():
     return con
 
 def watchlist_list(user_id=None):
+    if cloud_store.enabled(): return cloud_store.watchlist(user_id)['symbols']
     with DB_LOCK,closing(db_open()) as con:
         if user_id is None: return [row[0] for row in con.execute('SELECT symbol FROM watchlist_symbols ORDER BY added_at,symbol')]
         return [row[0] for row in con.execute('SELECT symbol FROM account_watchlists WHERE user_id=? ORDER BY added_at,symbol',(user_id,))]
@@ -122,6 +124,7 @@ def watchlist_add(symbols,user_id=None):
     if not isinstance(symbols,list) or len(symbols)>500:
         raise ApiFailure('Supply a list of up to 500 ticker symbols.')
     clean=list(dict.fromkeys(check_symbol(s) for s in symbols))
+    if cloud_store.enabled(): return cloud_store.watchlist(user_id,'add',clean)
     with DB_LOCK,closing(db_open()) as con:
         if user_id is None: existing={x[0] for x in con.execute('SELECT symbol FROM watchlist_symbols')}
         else: existing={x[0] for x in con.execute('SELECT symbol FROM account_watchlists WHERE user_id=?',(user_id,))}
@@ -135,6 +138,7 @@ def watchlist_add(symbols,user_id=None):
 
 def watchlist_remove(symbol,user_id=None):
     sym=check_symbol(symbol)
+    if cloud_store.enabled(): return cloud_store.watchlist(user_id,'remove',[sym])
     with DB_LOCK,closing(db_open()) as con:
         if user_id is None: con.execute('DELETE FROM watchlist_symbols WHERE symbol=?',(sym,))
         else: con.execute('DELETE FROM account_watchlists WHERE user_id=? AND symbol=?',(user_id,sym))
@@ -333,7 +337,7 @@ class Handler(BaseHTTPRequestHandler):
             if method=='GET' and path=='/':return self._text(ROOT/'index.html','text/html; charset=utf-8')
             sid=atlas_auth.cookie_value(self.headers.get('Cookie'),atlas_auth.SESSION_COOKIE)
             fid=atlas_auth.cookie_value(self.headers.get('Cookie'),atlas_auth.FLOW_COOKIE)
-            if method=='GET' and path=='/login':return self._text(ROOT/'login.html','text/html; charset=utf-8')
+            if method=='GET' and path in ('/login','/login.html'):return self._text(ROOT/'login.html','text/html; charset=utf-8')
             if method=='GET' and path=='/auth/callback':
                 try:
                     if one('error') or one('error_code'):raise atlas_auth.AuthError('Sign-in failed.',401)
@@ -343,6 +347,8 @@ class Handler(BaseHTTPRequestHandler):
                     atlas_auth.drop_flow(fid)
                     return self._redirect('/login?error=callback',[atlas_auth.cookie(atlas_auth.FLOW_COOKIE,'',0)])
             if method=='GET' and path=='/api/auth/session':
+                if cloud_store.enabled():
+                    atlas_auth.config(); cloud_store.config()
                 session=atlas_auth.get_session(sid)
                 return self._json({'user':session['user'] if session and not session['recovery'] else None,'recovery':bool(session and session['recovery'])})
             if method=='POST' and path.startswith('/api/auth/'):
@@ -397,7 +403,7 @@ class Handler(BaseHTTPRequestHandler):
             if method=='GET' and path=='/api/history':return self._json(get_history(one('symbol'),one('range','3M')))
             if method=='GET' and path=='/api/news':return self._json(get_news(one('symbol')))
             if method=='POST':
-                self._check_origin()
+                self._check_origin(required=cloud_store.enabled())
                 data=self._body()
                 if path=='/api/watchlist':
                     action=data.get('action')

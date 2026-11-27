@@ -1,0 +1,89 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "mkdir -p public/assets && cp index.html login.html public/ && cp assets/*.js assets/*.css assets/favicon.svg public/assets/",
+  "outputDirectory": "public",
+  "functions": {
+    "api/gateway.py": {
+      "includeFiles": "sources/**",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/auth/callback",
+      "destination": "/api/gateway?__atlas_route=/auth/callback"
+    },
+    {
+      "source": "/api/auth/:action",
+      "destination": "/api/gateway?__atlas_route=/api/auth/:action"
+    },
+    {
+      "source": "/api/calculate/:action",
+      "destination": "/api/gateway?__atlas_route=/api/calculate/:action"
+    },
+    {
+      "source": "/api/status",
+      "destination": "/api/gateway?__atlas_route=/api/status"
+    },
+    {
+      "source": "/api/events",
+      "destination": "/api/gateway?__atlas_route=/api/events"
+    },
+    {
+      "source": "/api/filings",
+      "destination": "/api/gateway?__atlas_route=/api/filings"
+    },
+    {
+      "source": "/api/momentum",
+      "destination": "/api/gateway?__atlas_route=/api/momentum"
+    },
+    {
+      "source": "/api/watchlist",
+      "destination": "/api/gateway?__atlas_route=/api/watchlist"
+    },
+    {
+      "source": "/api/quotes",
+      "destination": "/api/gateway?__atlas_route=/api/quotes"
+    },
+    {
+      "source": "/api/sparklines",
+      "destination": "/api/gateway?__atlas_route=/api/sparklines"
+    },
+    {
+      "source": "/api/history",
+      "destination": "/api/gateway?__atlas_route=/api/history"
+    },
+    {
+      "source": "/api/news",
+      "destination": "/api/gateway?__atlas_route=/api/news"
+    },
+    {
+      "source": "/source/:name",
+      "destination": "/api/gateway?__atlas_route=/source/:name"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        }
+      ]
+    }
+  ]
+}

@@ -12,6 +12,7 @@ import uuid
 from http.cookies import SimpleCookie, CookieError
 from urllib import request, parse, error
 from market_events import setting
+import cloud_store
 
 SESSION_COOKIE = 'atlas_session'
 FLOW_COOKIE = 'atlas_flow'
@@ -69,7 +70,7 @@ def cookie_value(header, name):
 
 def cookie(name, value, ttl):
     # HTTP is intentionally loopback-only; production requires HTTPS + Secure.
-    return f'{name}={value}; Path=/; Max-Age={ttl}; HttpOnly; SameSite=Lax'
+    return f'{name}={value}; Path=/; Max-Age={ttl}; HttpOnly; SameSite=Lax' + ('; Secure' if cloud_store.enabled() else '')
 
 def prune():
     now=time.time()
@@ -83,6 +84,9 @@ def safe_next(value):
 def new_flow(kind, next_view, old=''):
     fid=secrets.token_urlsafe(32); verifier=secrets.token_urlsafe(48)
     challenge=base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('=')
+    if cloud_store.enabled():
+        cloud_store.save_flow(fid, {'verifier':verifier,'kind':kind,'next':safe_next(next_view),'deadline':time.time()+FLOW_TTL},old)
+        return fid, {'code_challenge':challenge,'code_challenge_method':'s256'}
     with LOCK:
         prune(); FLOWS.pop(old,None)
         if len(FLOWS)>=1000: raise AuthError('Too many pending sign-ins.',429)
@@ -90,11 +94,16 @@ def new_flow(kind, next_view, old=''):
     return fid, {'code_challenge':challenge,'code_challenge_method':'s256'}
 
 def drop_flow(fid):
+    if cloud_store.enabled():
+        cloud_store.delete('atlas_oauth_flows',fid); return
     with LOCK: FLOWS.pop(fid,None)
 
 def consume_flow(fid):
-    with LOCK:
-        prune(); flow=FLOWS.pop(fid,None)
+    if cloud_store.enabled():
+        flow=cloud_store.consume_flow(fid)
+    else:
+        with LOCK:
+            prune(); flow=FLOWS.pop(fid,None)
     if not flow: raise AuthError('Sign-in link expired or opened in a different browser. Please start again.',401)
     return flow
 
@@ -116,6 +125,9 @@ def session_data(payload):
 def create_session(payload, old='', recovery=False):
     session=session_data(payload); sid=secrets.token_urlsafe(32)
     session.update(deadline=time.time()+SESSION_TTL,recovery=recovery)
+    if cloud_store.enabled():
+        cloud_store.save_session(sid,session,old)
+        return sid
     with LOCK:
         prune(); SESSIONS.pop(old,None)
         if len(SESSIONS)>=1000: raise AuthError('Too many active sessions.',429)
@@ -124,6 +136,7 @@ def create_session(payload, old='', recovery=False):
 
 def get_session(sid):
     if not sid: return None
+    if cloud_store.enabled(): return cloud_store.get_session(sid)
     with LOCK:
         prune(); session=SESSIONS.get(sid)
         if not session: return None
@@ -143,7 +156,9 @@ def require_user(sid):
     return session['user']['id']
 
 def logout(sid):
-    with LOCK: session=SESSIONS.pop(sid,None)
+    if cloud_store.enabled(): session=cloud_store.drop_session(sid)
+    else:
+        with LOCK: session=SESSIONS.pop(sid,None)
     if session:
         try: provider('/logout?scope=local',{},token=session['access'])
         except AuthError: pass # Local session always invalidated, even when provider is offline.
