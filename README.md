@@ -53,21 +53,37 @@ The financial analysis module includes:
 
 ## System Design
 
-```mermaid
 flowchart TD
-    U[User] --> F[Atlas frontend: HTML, CSS, JavaScript]
-    F --> B[Python HTTP backend]
-    B --> A[Supabase Auth]
-    A --> G[Google OAuth]
-    B --> D[(SQLite: per-user watchlists)]
-    B --> Q[Momentum screening and financial calculators]
-    B --> C[Market data and calendar adapters]
+    U[User] --> F[Atlas Frontend - HTML, CSS, JavaScript]
+
+    F --> R{Runtime Environment}
+
+    R -->|Production| V[Vercel Python Gateway]
+    R -->|Local| L[Local Python HTTP Server]
+
+    V --> B[Atlas Backend]
+    L --> B
+
+    B --> A[Authentication and Authorization]
+    A --> SA[Supabase Auth]
+    SA --> G[Google OAuth]
+
+    A -->|Production| DB[(Supabase PostgreSQL)]
+    A -->|Local| SM[In-memory Sessions]
+
+    B --> W[User Watchlists]
+    W -->|Production| DB
+    W -->|Local| SQ[(SQLite)]
+
+    B --> Q[Momentum Screening and Financial Calculators]
+    B --> C[Market Data and Calendar Adapters]
+
     Q --> C
+
     C --> P[Alpaca IEX and News]
-    C --> E[Finnhub earnings calendar]
-    C --> M[Fed, BLS, BEA and Census calendars]
+    C --> E[Finnhub Earnings Calendar]
+    C --> M[Federal Reserve, BLS, BEA, Census]
     C --> S[SEC EDGAR]
-```
 
 The Python backend retrieves and caches external data, executes financial calculations, and authorizes research requests against authenticated sessions. Provider secrets remain on the server. Supabase handles identity verification, while watchlists are stored locally in SQLite and isolated by user.
 
