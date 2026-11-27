@@ -11,7 +11,19 @@
 </head><body>
 <div id="landing" class="landing">
   <div class="landing-hero">
-  <header class="landing-header"><a class="brand" href="#home" aria-label="Atlas home"><svg class="atlas-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2 31 29H21l-5-10-6 10H1z"/></svg><span>Atlas</span></a><nav aria-label="Main navigation"><a href="#stocks">Stocks</a><a href="#analyze">Analyze</a><a href="#news">News</a><a href="/login" data-auth-link>Sign in</a><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"></button></nav></header>
+  <header class="landing-header"><a class="brand" href="#home" aria-label="Atlas home"><svg class="atlas-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2 31 29H21l-5-10-6 10H1z"/></svg><span>Atlas</span></a><nav aria-label="Main navigation"><a href="#stocks">Stocks</a><a href="#analyze">Analyze</a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+    </button>
+    <div class="nav-auth">
+    <a href="/login" data-auth-link>Log in</a>
+    <a href="/login?mode=signup" class="signup-button" data-signup-link>
+        Sign up
+    </a>
+</div>
+
+  </nav>
+  
+  </header>
   <div class="hero-art"><canvas id="hero-canvas" aria-hidden="true"></canvas></div>
   <h1 class="hero-title">Keep it simple</h1>
   <p class="hero-subtitle">Stock market research, simplified.</p>
