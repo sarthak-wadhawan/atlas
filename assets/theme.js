@@ -1,0 +1,1 @@
+try { const choice=localStorage.getItem('atlas-theme'); document.documentElement.dataset.theme=choice==='dark'||choice==='light'?choice:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'); } catch { document.documentElement.dataset.theme='light'; }

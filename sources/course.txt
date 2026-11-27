@@ -1,0 +1,263 @@
+Week & Module Course
+Objective
+Week Objective Activity Assessment
+Week 1
+(Aug 17 – 23)
+Module 1
+1 Welcome & Course Overview:
+Review the syllabus, course
+structure, and the partial-thencompleted Excel workbook
+workflow.
+Refresh knowledge of Excel:
+formulas, relative/absolute
+references, Formulatext, and
+charts.
+Read the syllabus.
+Read the contents of the Getting
+Started module.
+Listen to the podcast.
+Watch the assigned Excel skills videos.
+Introduce yourself
+Syllabus quiz
+Quizzes 1-6
+Week 2
+(Aug 24 – 30)
+Module 2
+1, 2 Understand financial modeling best
+practices, Apply Excel's analysis
+tools to compute NPV and IRR,
+and Solve investment decisions
+with Solver.
+Review the Best Practices PowerPoint.
+Activate the Data Analysis toolpack
+and Solver.
+Watch the assigned Excel skills videos.
+Watch the instructor's Excel
+walkthroughs and build along in the
+workbook Functions.
+Quiz 7
+Practice prob. 1-3
+Week 3
+(Aug 31 – Sep 6)
+Module 3
+1, 2 Construct frequency distributions,
+Compute descriptive statistics,
+Conduct lookups, Perform
+sensitivity analysis using data
+tables, and Conduct matrix
+operations.
+Watch the assigned Excel skills videos.
+Watch the instructor's Excel
+walkthroughs and build along in the
+workbook DataTables.
+Read Matrices Basics (a Word
+document).
+Watch the instructor's Excel
+walkthroughs and build along in the
+workbook Matrices.
+Quizzes 8-10
+Practice prob. 4-8
+Week 4
+(Sep 7 – 13)
+Modules 1-3, 4
+1, 2
+3
+Apply Modules 1-3.
+Compute the return and risk of
+individual stocks and two-asset
+portfolios using formulas, and Nasset portfolios using matrix
+functions.
+Complete and submit Assignment 1.
+Watch the instructor's Excel
+walkthroughs and build along in the
+workbook Intro to Portfolio Models.
+Assignment 1
+(Due: Sep 9)
+Quizzes 11-14
+Practice prob. 9-
+11
+Week 5
+(Sep 14 – 20)
+Module 5
+3 Construct envelope portfolios, the
+minimum-variance frontier, and
+the Capital Market Line using the
+Merton propositions.
+Watch the assigned video on
+introduction to the minimum variance
+frontier.
+Watch the instructor's Excel
+walkthroughs and continue to build
+along in the workbook Minimum
+Variance Frontier.
+Quizzes 15-18
+Practice prob. 12-
+14
+Week 6
+(Sep 21 – 27)
+Module 6
+3 Compute the global minimumvariance portfolio and construct
+sample, constant-correlation, and
+option-information variancecovariance matrices.
+Watch the instructor's Excel
+walkthroughs and build along in the
+workbook VCM.
+Quizzes 19-22
+Practice prob. 15-
+17
+Week 7
+(Sep 28 – Oct 4)
+Modules 4-6, 7
+3
+4
+Apply Modules 4-6.
+Develop user-defined VBA functions
+using conditional logic and built-in
+Excel functions.
+Complete and submit Assignment 2.
+Watch the instructor's VBA coding
+videos and build along in the
+workbook VBA.
+Assignment 2
+(Due: Sep 30)
+Quiz 23
+Week 8
+(Oct 5 – 11)
+Modules 1-6, 7
+1-3
+4
+Demonstrate mastery of CLOs 1-3
+(Modules 1-6)
+Generate error messages and use
+recursion in VBA functions.
+Take the midterm exam.
+Watch the instructor's VBA coding
+videos and build along in the
+workbook VBA.
+MIDTERM EXAM
+Quizzes 24-26
+Practice prob. 18-
+20
+Week 9
+(Oct 12 – 18)
+Module 8
+4 Understand VBA variable types and
+build macros that interact with
+users through message and input
+boxes.
+Watch the instructor's VBA macros
+videos and build along in the
+workbook Macros.
+Quizzes 27-30
+Practice prob. 21-
+22
+FINA 5351 Syllabus Updated: 09/12/2026 Page 11 of 11
+Week 10
+(Oct 19 – 25)
+Modules 7-8, 9
+4
+5
+Apply Modules 7-8 (VBA
+programming skills) in an
+integrated assignment.
+Describe the structure of the capital
+markets and how stocks and
+options are traded and regulated.
+Complete and submit Assignment 3.
+Set up a free Options Industry Council
+(OIC) Account.
+Complete the OIC 'Introduction to
+Capital Markets' online course.
+Assignment 3
+(Due: Oct 21)
+In-course checks
+Completion quiz
+Week 11
+(Oct 26 – Nov 1)
+Module 10
+5, 6 Define and interpret standardized
+options terminology, premiums,
+the exercise/assignment process,
+and the risk-reward profile of
+positions.
+Complete the OIC 'Basic Concepts and
+Terminology' online course.
+In-course checks
+Completion quiz
+Week 12
+(Nov 2 – 8)
+Module 11
+6 Construct and evaluate option
+payoff/profit charts and trading
+strategies (protective put,
+spreads, strangles) in Excel.
+Review the Option Strategies
+PowerPoint
+Watch the instructor's Excel
+walkthroughs and build along in the
+workbook OptionStrategies.
+Quizzes 31-33
+Practice prob. 23-
+24
+Week 13
+(Nov 9 – 15)
+Module 12
+7 Simulate lognormal stock prices and
+daily price paths and analyze the
+frequency distribution of historical
+returns.
+Watch the instructor's Excel
+walkthroughs and build along in the
+workbook Simulation.
+Quizzes 34-36
+Practice prob. 25
+Week 14
+(Nov 16 – 22)
+Modules 9-12,
+13
+5-7
+8
+Apply Modules 9-12.
+Compute Black-Scholes call and put
+prices, analyze option time value,
+and implement the model in VBA.
+Complete and submit Assignment 4.
+Watch the instructor's Excel
+walkthroughs and build along in the
+workbook BlackScholes.
+Assignment 4
+(Due: Nov 18)
+Quizzes 37-40
+Practice prob. 26-
+27
+Week 15
+(Nov 23 – 29)
+Module 14
+8, 9 Compare model and market option
+prices and compute implied
+volatility using Solver and a
+custom VBA function.
+Watch the instructor's Excel
+walkthroughs and continue to build
+along in the workbook BlackScholes.
+Thanksgiving Break
+Quizzes 41-44
+Practice prob. 28-
+29
+Week 16
+(Nov 30 – Dec 1)
+Module 15
+5 Apply dividend adjustment to the
+Black-Scholes model and
+implement the Merton continuousdividend model.
+Watch the instructor's Excel
+walkthroughs and build along in the
+workbook DivAdj.
+Quiz 45
+Practice prob. 30
+Finals: Dec 3 – 9 1–8 Demonstrate comprehensive
+mastery of the course learning
+objectives.
+Take the final exam. The exam is
+comprehensive, but the focus would
+be on Module
