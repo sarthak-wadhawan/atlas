@@ -291,6 +291,7 @@ h1{font-size:29px}
     color: var(--muted);
     margin-top: 12px;
     padding-bottom: 40px;
+border-bottom: 1px solid var(--line);
 }
 .nav-auth {
     display: flex;
@@ -462,3 +463,148 @@ h1{font-size:29px}
   .atlas-research-row { padding: 18px 2px; }
   .atlas-research-front > h3 { padding-inline: 20px; }
 }
+/* Atlas — approved dark-mode lighting refinement.
+   Append this block at the END of assets/app.css.
+   No layout, animation, or light-mode changes. */
+:root[data-theme="dark"] {
+  --bg: #080809;
+  --side: #0a0a0b;
+  --panel: #101011;
+  --raised: #181819;
+  --hover: #202021;
+  --line: #29292b;
+  --soft-line: #202021;
+  --atlas-panel-light: linear-gradient(135deg, #1b1b1d 0%, #141415 48%, #0d0d0e 100%);
+  --atlas-card-light: linear-gradient(145deg, #1c1c1e 0%, #111112 100%);
+  --atlas-control-light: linear-gradient(160deg, #1a1a1c 0%, #111112 100%);
+}
+
+/* 1. Landing: the transparent canvas shares the page's exact black. */
+/* Landing page background */
+:root[data-theme="dark"] .landing,
+:root[data-theme="dark"] .landing-hero {
+    background: #101112;
+}
+
+/* Original animation background */
+:root[data-theme="dark"] .hero-art {
+    background: #151617;
+}
+
+:root[data-theme="dark"] .hero-art canvas {
+    background: transparent;
+}
+/* 2. Research: light from the upper left, a quiet black edge on the right.
+   Only the decorative board is faded, never the foreground or workspace. */
+:root[data-theme="dark"] .atlas-research {
+  background: var(--bg);
+}
+:root[data-theme="dark"] .atlas-research-stage {
+  background: radial-gradient(ellipse at 22% 34%, #171719 0%, #101011 27%, transparent 66%);
+}
+:root[data-theme="dark"] .atlas-research-front {
+  background: radial-gradient(ellipse at 9% 0%, #242426 0%, transparent 67%),
+              linear-gradient(145deg, #19191b, #101011 85%);
+  border-color: #353537;
+  box-shadow: 0 20px 55px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.035);
+}
+:root[data-theme="dark"] .atlas-research-board {
+  background: radial-gradient(ellipse at 0% 0%, #1d1d1f 0%, #141415 45%, #080809 100%);
+  border-color: #242426;
+}
+:root[data-theme="dark"] .atlas-research-tile {
+  background: linear-gradient(145deg, #1b1b1d, #111112);
+  border-color: #272729;
+}
+:root[data-theme="dark"] .atlas-research-open {
+  background: var(--atlas-control-light);
+  border-color: #373739;
+}
+:root[data-theme="dark"] .atlas-research-open:hover {
+  background: #29292b;
+}
+/* Fade the decorative board's perimeter into the black section. */
+@media (min-width: 1051px) {
+  :root[data-theme="dark"] .atlas-research-board {
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 75%, rgba(0,0,0,.82) 90%, transparent 100%),
+                        linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,.82) 90%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 75%, rgba(0,0,0,.82) 90%, transparent 100%),
+                linear-gradient(to bottom, #000 0%, #000 72%, rgba(0,0,0,.82) 90%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  :root[data-theme="dark"] .atlas-research-board::after {
+    background: linear-gradient(to right, transparent 64%, rgba(8,8,9,.20)),
+                linear-gradient(to bottom, transparent 58%, rgba(8,8,9,.24));
+  }
+}
+/* On narrower screens, panels stack: keep all explanatory text fully visible. */
+@media (max-width: 1050px) {
+  :root[data-theme="dark"] .atlas-research-board::after { background: none; }
+  :root[data-theme="dark"] .atlas-research-stage { background: none; }
+}
+
+/* 3–7. Stocks, momentum, Analyze, News, and SEC filings. */
+:root[data-theme="dark"] .app-shell,
+:root[data-theme="dark"] .workspace,
+:root[data-theme="dark"] .topline {
+  background: var(--bg);
+}
+:root[data-theme="dark"] .sidebar { background: var(--side); }
+:root[data-theme="dark"] .surface,
+:root[data-theme="dark"] #momentum-list > .table-wrap,
+:root[data-theme="dark"] .explain-panel {
+  background: var(--atlas-panel-light);
+}
+:root[data-theme="dark"] .stat-card,
+:root[data-theme="dark"] .result-tile,
+:root[data-theme="dark"] .leg-editor,
+:root[data-theme="dark"] .chart-area,
+:root[data-theme="dark"] .result-chart,
+:root[data-theme="dark"] .notice,
+:root[data-theme="dark"] .result-note,
+:root[data-theme="dark"] .worked,
+:root[data-theme="dark"] .formula,
+:root[data-theme="dark"] .why {
+  background: var(--atlas-card-light);
+}
+:root[data-theme="dark"] #momentum-list > .table-wrap {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+:root[data-theme="dark"] .momentum-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+:root[data-theme="dark"] .date-heading {
+  background: linear-gradient(90deg, #181819, #171718);
+}
+/* SEC and calendar retain their existing flat, readable rows. */
+:root[data-theme="dark"] .filing-row,
+:root[data-theme="dark"] .event-row {
+  background: transparent;
+}
+:root[data-theme="dark"] .filing-row:hover,
+:root[data-theme="dark"] .event-row:hover {
+  background: #101011;
+}
+
+/* Controls: neutral depth, with original selected and primary states intact. */
+:root[data-theme="dark"] .button:not(.blue),
+:root[data-theme="dark"] .range-button:not(.active),
+:root[data-theme="dark"] .tool-button:not(.active),
+:root[data-theme="dark"] .row-remove {
+  background: var(--atlas-control-light);
+}
+:root[data-theme="dark"] .button:not(.blue):hover,
+:root[data-theme="dark"] .range-button:not(.active):hover,
+:root[data-theme="dark"] .tool-button:not(.active):hover,
+:root[data-theme="dark"] .row-remove:hover {
+  background: var(--hover);
+}
+:root[data-theme="dark"] input:not([type="checkbox"]),
+:root[data-theme="dark"] select,
+:root[data-theme="dark"] textarea {
+  background: #111112;
+}
+:root[data-theme="dark"] .event-controls select { background: transparent; }
+/* End Atlas dark-mode lighting refinement. */
