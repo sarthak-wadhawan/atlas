@@ -1,8 +1,4 @@
-"""The eight user-requested deterministic calculations (C49,C50,C42,C53,C54,C9,C10,C27).
-
-Methods are identified as standard textbook calculations; course syllabus names the
-objectives but does not publish the equations or conventions.
-"""
+"""Deterministic financial calculations used by Atlas."""
 from __future__ import annotations
 import math
 
@@ -161,9 +157,9 @@ def irr(cash_flows):
             if not roots or abs(root-roots[-1])>max(1e-7,abs(root)*1e-7):roots.append(root)
         prev=nxt;vp=vn
     if len(roots)==0:
-        raise CalculationError("No IRR root found over the tested rate range. Source does not specify how to handle this case.")
+        raise CalculationError("No IRR root found over the tested rate range. Try reviewing the cash flows.")
     if len(roots)>1:
-        raise CalculationError("Multiple IRR solutions exist; source does not specify which solution to choose. Rates: "+", ".join(f"{x*100:.5g}%" for x in roots[:8]))
+        raise CalculationError("Multiple IRR solutions exist; there is no unique IRR. Rates: "+", ".join(f"{x*100:.5g}%" for x in roots[:8]))
     return {"rate":roots[0],"cash_flows":cf,"residual_npv":f(roots[0])}
 
 

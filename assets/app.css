@@ -45,7 +45,7 @@ h3{font-size:16px;font-weight:620;letter-spacing:-.015em}
 .topline{height:59px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;position:sticky;top:0;background:var(--bg);z-index:10;color:var(--muted)}
 .head-actions{display:flex;gap:18px;align-items:center;font-size:13px}
 .status-link{color:var(--muted);padding:4px 0;font-size:13px}
-.status-link:hover{text-decoration:underline}
+button.status-link:hover{text-decoration:underline}
 .status-link:empty{display:none}
 main{padding:27px 33px 64px;max-width:1660px;margin:0 auto}
 .view{display:none}
@@ -76,23 +76,27 @@ label{font-size:13px;font-weight:500}
 .watch-row:last-child{border-bottom:0}
 .ticker-open{text-align:left;font-size:15px;font-weight:650;padding:6px 2px}
 .ticker-open:hover{text-decoration:underline}
-.value-button{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:5px 3px;border-radius:4px;color:inherit}
-.value-button:hover,.price-spark:hover{background:var(--hover)}
-.value-button strong{font-size:17px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
-.value-button small{font-size:11px;color:var(--muted)}
-.value-button.small strong,.value-button.delta strong{font-size:13px}
+.value-button,.value-display{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:5px 3px;border-radius:4px;color:inherit}
+.value-button:hover{background:var(--hover)}
+.value-button strong,.value-display strong{font-size:17px;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.value-button small,.value-display small{font-size:11px;color:var(--muted)}
+.value-button.small strong,.value-button.delta strong,.value-display.small strong,.value-display.delta strong{font-size:13px}
 .price-spark{height:36px;padding:4px;width:100%;border-radius:4px;color:var(--muted)}
-.price-spark svg{width:100%;height:100%}
+.price-spark{min-width:0;overflow:hidden;cursor:default}
+.price-spark svg{display:block;width:100%;height:100%}
 .row-remove{font-size:11px;padding:4px 7px;min-height:28px;color:var(--muted)}
 .stock-detail{scroll-margin-top:75px;margin-bottom:20px}
 .stock-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 24px}
 .stat-card{padding:12px;border:1px solid var(--line);border-radius:5px;min-width:0}
-.stat-card .value-button{display:flex;margin-top:5px}
+.stat-card .value-button,.stat-card .value-display{display:flex;margin-top:5px}
 .button-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .range-button.active,.tool-button.active{background:var(--strong);color:var(--on-strong);border-color:var(--strong)}
 .tool-button small{margin-left:4px;color:inherit;opacity:.75}
 .chart-toolbar{margin:18px 0 10px}
 .chart-area{height:245px;border:1px solid var(--line);border-radius:5px;display:grid;place-items:center;padding:14px}
+#stock-chart{display:block;width:100%;min-width:0;height:245px;padding:0;overflow:hidden;cursor:default}
+#stock-chart svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden}
+#stock-chart:not(:has(svg)){display:grid;place-items:center;text-align:center;color:var(--muted)}
 .chart-area button,.result-chart button{width:100%;height:100%;padding:0}
 .chart-area svg,.result-chart svg{width:100%;height:100%}
 .data-caption{font-size:12px;color:var(--muted);padding:8px 0 16px}
@@ -211,9 +215,9 @@ h1{font-size:29px}
 .watchlist-actions .inline-form{flex-wrap:wrap}
 .watch-head,.watch-row{grid-template-columns:minmax(45px,.75fr) minmax(75px,1fr) minmax(100px,1.1fr) 55px;gap:5px}
 .watch-head span:nth-child(4),.watch-row .price-spark{display:none}
-.value-button strong{font-size:14px}
-.value-button.delta strong{font-size:11px}
-.value-button small{font-size:10px}
+.value-button strong,.value-display strong{font-size:14px}
+.value-button.delta strong,.value-display.delta strong{font-size:11px}
+.value-button small,.value-display small{font-size:10px}
 .row-remove{font-size:10px;padding:4px}
 .field-grid{grid-template-columns:1fr}
 .leg-editor{grid-template-columns:repeat(2,minmax(0,1fr))}

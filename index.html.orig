@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/app.css">
+<script defer src="/assets/auth-client.js"></script>
+<script defer src="/assets/app.js"></script>
+<script defer src="/assets/atlas.js"></script>
+</head><body>
+<div id="landing" class="landing">
+  <div class="landing-hero">
+  <header class="landing-header"><a class="brand" href="#home" aria-label="Atlas home"><svg class="atlas-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2 31 29H21l-5-10-6 10H1z"/></svg><span>Atlas</span></a><nav aria-label="Main navigation"><a href="#stocks">Stocks</a><a href="#analyze">Analyze</a>
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme">
+    </button>
+    <div class="nav-auth">
+    <a href="/login" data-auth-link>Log in</a>
+    <a href="/login?mode=signup" class="signup-button" data-signup-link>
+        Sign up
+    </a>
+</div>
+
+  </nav>
+  
+  </header>
+  <div class="hero-art"><canvas id="hero-canvas" aria-hidden="true"></canvas></div>
+  <h1 class="hero-title">Keep it simple</h1>
+  <p class="hero-subtitle">Stock market research, simplified.</p>
+  </div>
+  <section class="atlas-overview" aria-labelledby="atlas-overview-title">
+    <div class="atlas-overview-inner">
+      <h2 id="atlas-overview-title"><span>Simplify stock market research</span> by consolidating essential financial information into a single platform.</h2>
+      <div class="atlas-overview-grid">
+        <article class="atlas-overview-item">
+          <span class="atlas-figure-number" aria-hidden="true">FIG 0.1</span>
+          <svg class="atlas-figure" viewBox="0 0 320 280" fill="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+            <g stroke="#515356" stroke-width="1.05">
+              <path d="M38 116 154 53Q160 50 166 53L282 116Q289 120 282 124L166 190Q160 193 154 190L38 124Q31 120 38 116Z" transform="translate(0 47)"/>
+              <path d="M38 116 154 53Q160 50 166 53L282 116Q289 120 282 124L166 190Q160 193 154 190L38 124Q31 120 38 116Z" transform="translate(0 26)"/>
+              <path d="M38 116 154 53Q160 50 166 53L282 116Q289 120 282 124L166 190Q160 193 154 190L38 124Q31 120 38 116Z" transform="translate(0 5)"/>
+            </g>
+            <path fill="#0a0a0b" stroke="#95979b" stroke-width="1.15" d="M38 96 154 33Q160 30 166 33L282 96Q289 100 282 104L166 170Q160 173 154 170L38 104Q31 100 38 96Z"/>
+            <path d="m104 124 17-22 9 8 22-34 13 24 10-13 9 8 22-25 9 5 17-18" stroke="#b0b2b6" stroke-width="1.35"/>
+          </svg>
+          <h3>Identify high-momentum opportunities.</h3>
+          <p>Screen and discover stocks with strong momentum using quantitative criteria.</p>
+        </article>
+        <article class="atlas-overview-item">
+          <span class="atlas-figure-number" aria-hidden="true">FIG 0.2</span>
+          <svg class="atlas-figure" viewBox="0 0 320 280" fill="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(82 9)" stroke="#505256" stroke-width="1.15"><path d="M40 32Q40 22 50 27L185 95Q194 100 194 110V212Q194 222 184 217L49 149Q40 144 40 134Z" fill="#0a0a0b"/></g>
+            <g transform="translate(45 33)" stroke="#73767a" stroke-width="1.15"><path d="M40 32Q40 22 50 27L185 95Q194 100 194 110V212Q194 222 184 217L49 149Q40 144 40 134Z" fill="#0a0a0b"/></g>
+            <g transform="translate(8 57)">
+              <path d="M40 32Q40 22 50 27L185 95Q194 100 194 110V212Q194 222 184 217L49 149Q40 144 40 134Z" fill="#0a0a0b" stroke="#989a9e" stroke-width="1.15" transform="translate(0 -13)"/>
+              <g transform="matrix(1 .5 0 1 0 -16)">
+                <path d="M56 100V79M69 101V73M82 91V65M95 103V78M108 91V61M121 84V55M134 74V44M147 83V54M160 69V40M173 63V31" stroke="#8b8d91" stroke-width="1.15"/>
+                <path d="M53 85h6v13h-6zM66 78h6v14h-6zM79 71h6v15h-6zM92 83h6v12h-6zM105 68h6v16h-6zM118 62h6v15h-6zM131 51h6v16h-6zM144 60h6v14h-6zM157 47h6v16h-6zM170 38h6v17h-6z" fill="#86888d"/>
+              </g>
+            </g>
+          </svg>
+          <h3>Track markets in real time.</h3>
+          <p>Monitor stock prices, daily returns, historical performance and key market trends in one place.</p>
+        </article>
+        <article class="atlas-overview-item">
+          <span class="atlas-figure-number" aria-hidden="true">FIG 0.3</span>
+          <svg class="atlas-figure" viewBox="0 0 320 280" fill="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+            <g transform="translate(76 -1)" stroke="#505256" stroke-width="1.1"><path d="M44 43Q44 33 54 38L188 105Q198 110 198 120V219Q198 229 188 224L54 157Q44 152 44 142Z" fill="#0a0a0b"/></g>
+            <g transform="translate(41 17)" stroke="#6c6e73" stroke-width="1.1"><path d="M44 43Q44 33 54 38L188 105Q198 110 198 120V219Q198 229 188 224L54 157Q44 152 44 142Z" fill="#0a0a0b"/></g>
+            <g transform="translate(5 39)">
+              <path d="M44 43Q44 33 54 38L188 105Q198 110 198 120V219Q198 229 188 224L54 157Q44 152 44 142Z" fill="#0a0a0b" stroke="#989a9e" stroke-width="1.15" transform="translate(0 -12)"/>
+              <path d="m57 64 129 65" stroke="#45474b"/>
+              <path d="M79 49V30Q79 17 89 22Q96 25 96 34V51Q96 57 91 55Q86 53 86 47V32M149 84V65Q149 52 159 57Q166 60 166 69V86Q166 92 161 90Q156 88 156 82V67" stroke="#a3a5a8" stroke-width="1.5"/>
+              <g transform="matrix(1 .5 0 1 0 -14)" fill="#3d3f43">
+                <circle cx="68" cy="77" r="3"/><circle cx="90" cy="77" r="3"/><circle cx="112" cy="77" r="3"/><circle cx="134" cy="77" r="3"/><circle cx="156" cy="77" r="3"/><circle cx="178" cy="77" r="3"/>
+                <circle cx="68" cy="96" r="3"/><circle cx="90" cy="96" r="3"/><circle cx="112" cy="96" r="3"/><circle cx="134" cy="96" r="3"/><circle cx="156" cy="96" r="3"/><circle cx="178" cy="96" r="3"/>
+                <circle cx="68" cy="115" r="3"/><circle cx="90" cy="115" r="3"/><circle cx="112" cy="115" r="3"/><circle cx="134" cy="115" r="3"/><circle cx="156" cy="115" r="3"/><circle cx="178" cy="115" r="3"/>
+                <circle cx="68" cy="134" r="3"/><circle cx="90" cy="134" r="3"/><circle cx="112" cy="134" r="3"/><circle cx="134" cy="134" r="3"/><circle cx="156" cy="134" r="3"/><circle cx="178" cy="134" r="3"/>
+                <g fill="#c3c4c7"><circle cx="156" cy="77" r="3.2"/><circle cx="112" cy="96" r="3.2"/><circle cx="68" cy="115" r="3.2"/></g>
+              </g>
+            </g>
+          </svg>
+          <h3>Stay ahead of market movements.</h3>
+          <p>Track upcoming catalysts such as earnings, economic releases and policy decisions that can move markets.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="atlas-research" aria-labelledby="atlas-research-title">
+  <div class="atlas-research-inner">
+    <div class="atlas-research-intro">
+      <h2 id="atlas-research-title">Research with<br>more clarity.</h2>
+      <div class="atlas-research-description">
+        <p>Turn financial data into meaningful insights. Compare performance, evaluate risk, and understand the information behind your investment decisions.</p>
+        <a class="atlas-research-link" href="#analyze">Explore Atlas <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="atlas-research-stage">
+      <div class="atlas-research-board">
+        <div class="atlas-research-column">
+          <h3><span class="atlas-research-status" aria-hidden="true"></span> Analyze <span class="atlas-research-count">4</span></h3>
+          <article class="atlas-research-tile"><h4>Financial analysis</h4><p>Financial models, valuation, and risk.</p></article>
+          <article class="atlas-research-tile"><h4>Options analysis</h4><p>Theoretical pricing, potential returns, and risk.</p></article>
+          <article class="atlas-research-tile"><h4>Compare performance</h4><p>Against benchmarks such as SPY.</p></article>
+          <article class="atlas-research-tile"><h4>Historical trends</h4><p>Price, returns, and momentum over time.</p></article>
+        </div>
+        <div class="atlas-research-column">
+          <h3><span class="atlas-research-status" aria-hidden="true"></span> Markets <span class="atlas-research-count">3</span></h3>
+          <article class="atlas-research-tile"><h4>Earnings calendar</h4><p>Upcoming corporate earnings releases.</p></article>
+          <article class="atlas-research-tile"><h4>Economic events</h4><p>Fed decisions, inflation, jobs, and GDP releases.</p></article>
+          <article class="atlas-research-tile"><h4>Market catalysts</h4><p>Key events that could drive volatility.</p></article>
+        </div>
+        <div class="atlas-research-column">
+          <h3><span class="atlas-research-status" aria-hidden="true"></span> Tools <span class="atlas-research-count">2</span></h3>
+          <article class="atlas-research-tile"><h4>Watchlist</h4><p>Track your stocks in one place.</p></article>
+          <article class="atlas-research-tile"><h4>Stock screener</h4><p>Filter and discover research opportunities.</p></article>
+        </div>
+      </div>
+
+      <div class="atlas-research-front">
+        <h3>Research</h3>
+        <div class="atlas-research-rows">
+          <article class="atlas-research-row">
+            <div><h4>Find opportunities</h4><p>Screen stocks using momentum, relative strength, and key technical indicators.</p></div>
+            <span class="atlas-research-ta
+            g">Screen</span>
+          </article>
+          <article class="atlas-research-row">
+            <div><h4>Stay ahead of events</h4><p>Track earnings, Fed decisions, inflation reports, and other market-moving catalysts.</p></div>
+            <span class="atlas-research-tag">Events</span>
+          </article>
+          <article class="atlas-research-row">
+            <div><h4>Monitor company activity</h4><p>Follow SEC filings and key news to catch material developments early.</p></div>
+            <span class="atlas-research-tag">Filings</span>
+          </article>
+        </div>
+        <a class="atlas-research-open" href="#stocks">Explore stock research <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <footer class="atlas-research-disclaimer">Not financial or investment advice.</footer>
+  </div>
+</section>
+
+</div>
+<div class="app-shell" id="workspace-shell" hidden>
+  <aside class="sidebar">
+    <a class="brand" href="#home" aria-label="Atlas home"><svg class="atlas-mark" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2 31 29H21l-5-10-6 10H1z"/></svg><span>Atlas</span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-link" data-view="watchlist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 4 8-9m-6 0h6v6"/></svg>Stocks</button>
+      <button class="nav-link" data-view="analytics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11m7 9V4m7 16v-7"/></svg>Analyze</button>
+      <button class="nav-link" data-view="news"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>News</button>
+    </nav>
+  </aside>
+  <div class="workspace">
+    <header class="topline"><span id="current-title">Stocks</span><div class="head-actions"><button class="button outlined" type="button" data-sign-out hidden>Sign out</button><span id="time-context" class="muted"></span><span class="status-link" id="quote-status"><span id="status-label"></span></span><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"></button></div></header>
+    <main>
+      <section class="view current" id="view-watchlist" aria-label="Watchlist">
+        <div class="page-heading"><div><h1>Stocks</h1></div><button class="button outlined" id="refresh-watchlist">Refresh quotes</button></div>
+        <div class="tabs stocks-tabs" role="group" aria-label="Stock research"><button type="button" data-stock-tab="watchlist" class="selected">Watchlist</button><button type="button" data-stock-tab="momentum">Stock picks</button></div>
+        <div id="watchlist-content"><div class="surface watchlist-actions">
+          <form id="add-form" class="inline-form"><label for="add-symbol">Add ticker</label><input id="add-symbol" aria-label="Ticker to add" required maxlength="10" placeholder="e.g. AAPL" autocapitalize="characters"><button class="button blue" type="submit">Add</button></form>
+          <div class="import-area"><label for="yahoo-file">Import an existing Yahoo Finance watchlist</label><div class="inline-form"><input id="yahoo-file" type="file" accept=".csv,.txt,text/csv,text/plain" aria-label="Yahoo Finance exported CSV"><button class="button outlined" type="button" id="import-yahoo">Import selected file</button></div><small>Choose an exported file with a Symbol or Ticker column. This does not sign in to Yahoo.</small></div>
+        </div>
+        <div id="watchlist-notice" class="notice" role="status" hidden></div>
+        <section class="surface watchlist-panel">
+          <div class="section-line"><h2>Tickers</h2><span id="refresh-time" class="muted"></span></div>
+          <div class="watch-head"><span>Symbol</span><span>Last price</span><span>Day change</span><span>Price history</span><span></span></div>
+          <div id="watchlist-rows" class="watchlist-rows"><p class="muted">Add a ticker to begin.</p></div>
+        </section>
+        <section class="surface stock-detail" id="stock-detail" hidden>
+          <div class="section-line"><div><h2 id="stock-title"></h2></div><button id="close-stock" class="button outlined" type="button">Close detail</button></div>
+          <div class="stock-stats" id="stock-stats"></div>
+          <div class="section-line chart-toolbar"><h3>Price history</h3><div class="button-row" id="range-buttons"><button class="range-button" type="button" data-range="1M">1M</button><button class="range-button active" type="button" data-range="3M">3M</button><button class="range-button" type="button" data-range="1Y">1Y</button></div></div>
+          <div id="stock-chart" class="chart-area" role="img" aria-label="Historical stock price line chart"></div>
+          <div id="chart-caption" class="data-caption"></div>
+          
+          <div class="section-line news-heading"><h3>News</h3><button type="button" class="button outlined" id="refresh-news">Refresh news</button></div>
+          <div id="stock-news"></div>
+        </section>
+        </div>
+        <section id="momentum-content" hidden>
+          <div class="section-line"><h2>Momentum candidates</h2><button class="button outlined" id="refresh-momentum">Refresh screen</button></div>
+          <p class="subheading">Ranked by 12–1 month price momentum, with a 200-day trend and liquidity screen.</p>
+          <p class="muted" id="momentum-status" role="status"></p>
+          <div id="momentum-list"></div>
+          <details class="method"><summary>How the screen works</summary><p>12–1 momentum = close 21 sessions ago ÷ close 252 sessions ago − 1. Candidates must have positive momentum, a close above their 200-day moving average, a close of at least $5 and average 20-session IEX dollar volume of at least $1 million. Relative six-month performance compares against SPY. Split-adjusted completed daily prices only; excludes dividends. IEX volume covers one exchange only. Earnings, guidance and liquidity across venues require independent verification. This is a research shortlist, not a buy or sell recommendation.</p></details>
+        </section>
+      </section>
+      <section class="view" id="view-analytics" aria-label="Financial analytics">
+        <div class="page-heading"><div><h1>Analyze</h1></div></div>
+        <div class="tool-nav" id="tool-nav" role="navigation" aria-label="Select a calculation">
+          <button data-tool="bs-call" class="tool-button active">Call price</button>
+          <button data-tool="bs-put" class="tool-button">Put price</button>
+          <button data-tool="payoff" class="tool-button">Payoff / profit</button>
+          <button data-tool="comparison" class="tool-button">Model vs market</button>
+          <button data-tool="iv" class="tool-button">Implied volatility</button>
+          <button data-tool="npv" class="tool-button">NPV</button>
+          <button data-tool="irr" class="tool-button">IRR</button>
+          <button data-tool="covariance" class="tool-button">Covariance</button>
+        </div>
+        <div class="surface analytics-panel">
+          <div class="section-line"><div><h2 id="tool-title">Call option price</h2></div></div>
+          <p class="why" id="tool-why"></p>
+          <form id="calculator-form"><div id="calculator-inputs" class="field-grid"></div><div class="button-row"><button class="button blue" type="submit">Calculate</button></div></form>
+          <div id="calculation-result" role="status" class="calculation-result"></div>
+        </div>
+      </section>
+      <section class="view" id="view-news" aria-label="News">
+        <div class="page-heading"><div><h1>Important dates and events coming up</h1><p class="subheading">Earnings, economic releases, and central bank decisions.</p></div></div>
+        <div class="news-toolbar"><div class="tabs" role="group" aria-label="Event categories"><button data-event-tab="all" class="selected">All events</button><button data-event-tab="Earnings">Earnings</button><button data-event-tab="Economic data">Economic data</button><button data-event-tab="Central banks">Central banks</button><button data-event-tab="sec">SEC filings</button></div><div class="event-controls" id="calendar-controls"><select id="event-days" aria-label="Calendar date range"><option value="7">Next 7 days</option><option value="14" selected>Next 14 days</option><option value="30">Next 30 days</option></select><button class="icon-button" id="refresh-events" aria-label="Refresh events" title="Refresh events">↻</button></div></div>
+        <div id="calendar-content"><div class="calendar-options"><label><input type="checkbox" id="watchlist-earnings" checked> Watchlist earnings only</label><span class="muted" id="event-updated"></span></div><div id="event-list" aria-live="polite"></div><details class="method" id="event-sources"><summary>Data sources and availability</summary><div id="source-status"></div></details></div>
+        <section id="sec-content" hidden><div class="section-line sec-heading"><div><h2>Recent SEC filings</h2><p class="subheading">Official disclosures, straight from EDGAR.</p></div><form id="sec-form" class="inline-form"><label for="sec-symbol">Ticker</label><input id="sec-symbol" value="NVDA" maxlength="10" required placeholder="e.g. NVDA"><button class="button outlined">Find filings</button></form></div><p id="sec-status" class="muted" role="status"></p><div id="filing-list"></div></section>
+      </section>
+    </main>
+  </div>
+</div>
+<div id="explain-shade" class="explain-shade" hidden></div>
+<aside id="explain-panel" class="explain-panel" role="dialog" aria-modal="true" aria-labelledby="explain-title" hidden tabindex="-1">
+  <div class="explain-top"><span>Explanation</span><button type="button" class="button outlined" id="close-explain">Close</button></div>
+  <h2 id="explain-title"></h2>
+  <div id="explain-content"></div>
+</aside>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body></html>

@@ -153,7 +153,7 @@
     </nav>
   </aside>
   <div class="workspace">
-    <header class="topline"><span id="current-title">Stocks</span><div class="head-actions"><button class="button outlined" type="button" data-sign-out hidden>Sign out</button><span id="time-context" class="muted"></span><button type="button" class="status-link" id="quote-status" data-explain="iex-status"><span id="status-label"></span></button><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"></button></div></header>
+    <header class="topline"><span id="current-title">Stocks</span><div class="head-actions"><button class="button outlined" type="button" data-sign-out hidden>Sign out</button><span id="time-context" class="muted"></span><span class="status-link" id="quote-status"><span id="status-label"></span></span><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch theme"></button></div></header>
     <main>
       <section class="view current" id="view-watchlist" aria-label="Watchlist">
         <div class="page-heading"><div><h1>Stocks</h1></div><button class="button outlined" id="refresh-watchlist">Refresh quotes</button></div>
@@ -171,7 +171,7 @@
         <section class="surface stock-detail" id="stock-detail" hidden>
           <div class="section-line"><div><h2 id="stock-title"></h2></div><button id="close-stock" class="button outlined" type="button">Close detail</button></div>
           <div class="stock-stats" id="stock-stats"></div>
-          <div class="section-line chart-toolbar"><h3>Price history</h3><div class="button-row" id="range-buttons"><button class="range-button" type="button" data-range="1M">1M</button><button class="range-button active" type="button" data-range="3M">3M</button><button class="range-button" type="button" data-range="1Y">1Y</button></div></div>
+          <div class="section-line chart-toolbar"><h3>Price history</h3><div class="button-row" id="range-buttons"><button class="range-button" type="button" data-range="1D">1D</button><button class="range-button" type="button" data-range="1W">1W</button><button class="range-button" type="button" data-range="1M">1M</button><button class="range-button active" type="button" data-range="3M">3M</button><button class="range-button" type="button" data-range="1Y">1Y</button></div></div>
           <div id="stock-chart" class="chart-area" role="img" aria-label="Historical stock price line chart"></div>
           <div id="chart-caption" class="data-caption"></div>
           
@@ -184,23 +184,23 @@
           <p class="subheading">Ranked by 12–1 month price momentum, with a 200-day trend and liquidity screen.</p>
           <p class="muted" id="momentum-status" role="status"></p>
           <div id="momentum-list"></div>
-          <details class="method"><summary>How the screen works</summary><p>12–1 momentum = close 21 sessions ago ÷ close 252 sessions ago − 1. Candidates must have positive momentum, a close above their 200-day moving average, a close of at least $5 and average 20-session IEX dollar volume of at least $1 million. These thresholds are Atlas implementation choices, not course requirements. Relative six-month performance compares against SPY. Split-adjusted completed daily prices only; excludes dividends. IEX volume covers one exchange only. Earnings, guidance and liquidity across venues require independent verification. This is a research shortlist, not a buy or sell recommendation.</p><a href="/source/perplexity" target="_blank" rel="noopener">Research source: Perplexity, momentum and earnings workflow</a></details>
+          <details class="method"><summary>How the screen works</summary><p>12–1 momentum = close 21 sessions ago ÷ close 252 sessions ago − 1. Candidates must have positive momentum, a close above their 200-day moving average, a close of at least $5 and average 20-session IEX dollar volume of at least $1 million. Relative six-month performance compares against SPY. Split-adjusted completed daily prices only; excludes dividends. IEX volume covers one exchange only. Earnings, guidance and liquidity across venues require independent verification. This is a research shortlist, not a buy or sell recommendation.</p></details>
         </section>
       </section>
-      <section class="view" id="view-analytics" aria-label="Cluster A options analytics">
+      <section class="view" id="view-analytics" aria-label="Financial analytics">
         <div class="page-heading"><div><h1>Analyze</h1></div></div>
         <div class="tool-nav" id="tool-nav" role="navigation" aria-label="Select a calculation">
-          <button data-tool="bs-call" class="tool-button active">Call price <small>C49</small></button>
-          <button data-tool="bs-put" class="tool-button">Put price <small>C50</small></button>
-          <button data-tool="payoff" class="tool-button">Payoff / profit <small>C42</small></button>
-          <button data-tool="comparison" class="tool-button">Model vs market <small>C53</small></button>
-          <button data-tool="iv" class="tool-button">Implied volatility <small>C54</small></button>
-          <button data-tool="npv" class="tool-button">NPV <small>C9</small></button>
-          <button data-tool="irr" class="tool-button">IRR <small>C10</small></button>
-          <button data-tool="covariance" class="tool-button">Covariance <small>C27</small></button>
+          <button data-tool="bs-call" class="tool-button active">Call price</button>
+          <button data-tool="bs-put" class="tool-button">Put price</button>
+          <button data-tool="payoff" class="tool-button">Payoff / profit</button>
+          <button data-tool="comparison" class="tool-button">Model vs market</button>
+          <button data-tool="iv" class="tool-button">Implied volatility</button>
+          <button data-tool="npv" class="tool-button">NPV</button>
+          <button data-tool="irr" class="tool-button">IRR</button>
+          <button data-tool="covariance" class="tool-button">Covariance</button>
         </div>
         <div class="surface analytics-panel">
-          <div class="section-line"><div><small id="tool-code" hidden></small><h2 id="tool-title">Call option price</h2></div></div>
+          <div class="section-line"><div><h2 id="tool-title">Call option price</h2></div></div>
           <p class="why" id="tool-why"></p>
           <form id="calculator-form"><div id="calculator-inputs" class="field-grid"></div><div class="button-row"><button class="button blue" type="submit">Calculate</button></div></form>
           <div id="calculation-result" role="status" class="calculation-result"></div>

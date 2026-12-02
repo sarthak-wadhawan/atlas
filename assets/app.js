@@ -1,6 +1,5 @@
 'use strict';
-// Watchlist and Cluster A. All finance definitions/methods not stated in
-// the attached syllabus are labeled as standard textbook knowledge.
+// Stock research and financial calculators.
 const $=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))?'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}):'Unavailable';
@@ -8,102 +7,79 @@ const fixed=(n,places=5)=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Numbe
 const percent=n=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))?fixed(n,3)+'%':'Unavailable';
 const signedMoney=n=>n!==null&&n!==undefined&&n!==''&&Number.isFinite(Number(n))?(Number(n)>=0?'+':'−')+money(Math.abs(n)):'Unavailable';
 const stamp=s=>s?new Date(s).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'Time unavailable';
-const STANDARD='Standard definition — not from course material';
-const SOURCE={
-  'C49':'course(1).txt — Week 14, Module 13, lines 220–227 (C49); equations not provided.',
-  'C50':'course(1).txt — Week 14, Module 13, lines 220–227 (C50); equations not provided.',
-  'C42':'course(1).txt — Week 12, Module 11, lines 188–199 (C42); payoff equations not provided.',
-  'C53':'course(1).txt — Week 15, Module 14, lines 233–242 (C53).',
-  'C54':'course(1).txt — Week 15, Module 14, lines 233–242 (C54); solution algorithm not provided.',
-  'C9':'course(1).txt — Week 2, Module 2, lines 24–40 (C9); formula and timing conventions not provided.',
-  'C10':'course(1).txt — Week 2, Module 2, lines 24–40 (C10); formula not provided.',
-  'C27':'course(1).txt — Week 6, Module 6, lines 96–106 (C27); formula not provided.'
-};
-const SOURCE_LINKS={course:'/source/course',perplexity:'/source/perplexity'};
 const state={symbols:[],quotes:{},histories:{},detail:'',range:'3M',tool:'bs-call',examples:new Map(),id:0,feedOk:false,configured:false,refreshTimer:null};
-const refs=(course,perplexity='')=>({course:course||'not explained in source',perplexity});
-function explainEntry(title,question,example,formula,inputs,source,standard=true){return {title,question,example,formula,inputs,source,standard};}
+function explainEntry(title,question,example,formula,inputs){return {title,question,example,formula,inputs};}
 function register(info){const id='x'+(++state.id);state.examples.set(id,info);return id;}
 function pruneExamples(){const used=new Set([...document.querySelectorAll('[data-explain]')].map(el=>el.dataset.explain));for(const id of state.examples.keys())if(!used.has(id))state.examples.delete(id);}
 function valueBtn(value,title,info,extra=''){const id=register(info);return `<button type="button" class="value-button ${extra}" data-explain="${id}" aria-label="Explain ${esc(title)}"><strong>${esc(value)}</strong><small>${esc(title)}</small></button>`;}
-function sourceHtml(text){if(!text||text==='not explained in source')return '<p>not explained in source</p>';
-  return `<p class="source-line">${esc(text)}</p><p class="source-line"><a href="${SOURCE_LINKS.course}" target="_blank" rel="noopener noreferrer">Open attached course material</a> · <a href="${SOURCE_LINKS.perplexity}" target="_blank" rel="noopener noreferrer">Open attached Perplexity material</a></p>`;}
+function valueDisplay(value,title,extra=''){return `<div class="value-display ${extra}"><strong>${esc(value)}</strong><small>${esc(title)}</small></div>`;}
 let previousFocus=null;
 function showExplain(info){if(!info)return;previousFocus=document.activeElement;
-  const q=info.question||'not explained in source',ex=info.example||'not explained in source',formula=info.formula||'not explained in source',inputs=info.inputs||'not explained in source';
+  const q=info.question||'Unavailable',ex=info.example||'Unavailable',formula=info.formula||'Unavailable',inputs=info.inputs||'Unavailable';
   $('explain-title').textContent=info.title;
-  $('explain-content').innerHTML=`${info.standard?`<span class="label-source">${STANDARD}</span>`:''}
+  $('explain-content').innerHTML=`
     <h3>1. What question does this answer?</h3><p>${esc(q)}</p>
     <h3>2. Worked example with real numbers</h3><p class="worked">${esc(ex)}</p>
     <h3>3. Formula and inputs actually used</h3><div class="formula">${esc(formula)}\n\nInputs used: ${esc(inputs)}</div>
-    <h3>4. Source citation</h3>${sourceHtml(info.source)}`;
+    `;
   $('explain-shade').hidden=false;$('explain-panel').hidden=false;document.body.style.overflow='hidden';$('explain-panel').focus();
 }
 function closeExplain(){$('explain-shade').hidden=true;$('explain-panel').hidden=true;document.body.style.overflow='';if(previousFocus?.isConnected)previousFocus.focus();}
 const TERMS={
   iex:explainEntry('IEX (single-exchange market data)','Does this price information cover the entire U.S. stock market?',
     'If the latest IEX stock trade is $100.05, the screen displays that actual quote and its timestamp. It does not invent a substitute exchange price.',
-    'No calculation. Alpaca stock API explicitly requests feed=iex.','feed=iex; quote timestamp from latestTrade.t',
-    'perplexity(1).txt — lines 129–137 discuss the difference between partial venue feeds and consolidated data; provider: Alpaca stock snapshot API.',true),
+    'No calculation. Alpaca stock API explicitly requests feed=iex.','feed=iex; quote timestamp from latestTrade.t'),
   strike:explainEntry('Strike price','At what fixed price does an option contract let its owner buy or sell the stock?',
     'A call with a $105 strike can buy at $105. If the stock ends at $120, the call has $15 of value per share before the premium.',
-    'Call payoff per share at expiry = max(stock price − strike, 0).','Example: stock $120, strike $105.',
-    'perplexity(1).txt — lines 66–85 discuss option obligations; the specific payoff equation is a standard textbook definition.',true),
+    'Call payoff per share at expiry = max(stock price − strike, 0).','Example: stock $120, strike $105.'),
   volatility:explainEntry('Volatility','How much has a price tended to move around, expressed as an annual rate?',
     'If the model input is 25%, the calculator uses 0.25 as the annual volatility input. It is not a guaranteed future move.',
-    'Model volatility input = entered percent ÷ 100.','Example: 25% → 0.25.',
-    'course(1).txt — Weeks 14–15 name Black–Scholes and implied volatility; definition and conversion are standard textbook knowledge.',true),
+    'Model volatility input = entered percent ÷ 100.','Example: 25% → 0.25.'),
   implied:explainEntry('Implied volatility','What volatility level makes this formula reproduce the option price somebody entered?',
     'If a call costs $4.20, the calculator searches for the volatility that makes its calculated call price equal $4.20 for the same contract inputs.',
-    'Find σ such that Black–Scholes price(σ) = entered market option price.','Market price, stock price, strike, days, rate, dividend yield, option type.',
-    'course(1).txt — Week 15, Module 14 (C54); perplexity(1).txt — lines 149–168.',true),
+    'Find σ such that Black–Scholes price(σ) = entered market option price.','Market price, stock price, strike, days, rate, dividend yield, option type.'),
   npv:explainEntry('NPV (net present value)','What is a series of payments worth today after allowing for a chosen rate?',
     'With $−100 today and $110 one period later at 10%, the result is −100 + 110/1.10 = $0.',
-    'NPV = sum(cash_flow[t] / (1 + rate)^t), starting at t=0.','Cash flows: -100, 110; rate: 10%.',SOURCE.C9,true),
+    'NPV = sum(cash_flow[t] / (1 + rate)^t), starting at t=0.','Cash flows: -100, 110; rate: 10%.'),
   irr:explainEntry('IRR (internal rate of return)','Which rate makes the present value of the payments add up to zero?',
     'With $−100 today and $110 one period later, the zero-value rate is 10%, because −100 + 110/1.10 = 0.',
-    'Find rate r where sum(cash_flow[t] / (1 + r)^t) = 0.','Cash flows: -100, 110.',SOURCE.C10,true),
+    'Find rate r where sum(cash_flow[t] / (1 + r)^t) = 0.','Cash flows: -100, 110.'),
   covariance:explainEntry('Sample covariance','Did two sets of historical changes tend to move in the same direction?',
     'For A returns 1%, 2%, 3% and B returns 2%, 4%, 6%, sample covariance is 0.0002 when returns are entered as decimals.',
-    'sampleCov(A,B) = Σ[(Ai−mean(A))(Bi−mean(B))] / (n−1).','A: .01,.02,.03; B: .02,.04,.06; n=3.',SOURCE.C27,true),
+    'sampleCov(A,B) = Σ[(Ai−mean(A))(Bi−mean(B))] / (n−1).','A: .01,.02,.03; B: .02,.04,.06; n=3.'),
   benchmark:explainEntry('Benchmark','What is another set of prices used for comparison?',
     'If one investment gained 8% and a comparison investment gained 6% over the same period, their difference is 2 percentage points.',
-    'Difference = first period return − comparison period return.','Example: 8% and 6%.','perplexity(1).txt — lines 55–60, 251–258 mention benchmark comparison; method is a standard definition.',true),
+    'Difference = first period return − comparison period return.','Example: 8% and 6%.'),
   tradecost:explainEntry('Trade cost','What money could be lost to fees and price differences when buying or selling?',
     'If a service charged $2 to buy and $2 to sell, total stated fees would be $4, without counting any additional price difference.',
-    'Explicit fees = $2 + $2 = $4.','Example: buy fee $2; sell fee $2.','perplexity(1).txt — lines 153–168 and 488–490 list trading frictions; arithmetic is a standard definition.',true),
+    'Explicit fees = $2 + $2 = $4.','Example: buy fee $2; sell fee $2.'),
   eps:explainEntry('EPS (earnings per share)','How much of a company’s reported profit corresponds to one share?',
     'A company reporting $100 of profit divided among 50 shares would have $2 per share, using that simplified example.',
-    'EPS = earnings available to common shares ÷ weighted-average common shares.','Example: $100 and 50 shares.',
-    'perplexity(1).txt — lines 49–64 refer to earnings surprises; exact EPS calculation is not explained in source.',true)
+    'EPS = earnings available to common shares ÷ weighted-average common shares.','Example: $100 and 50 shares.')
 };
 Object.assign(TERMS,{
  call:explainEntry('Call option','What can the owner of a call option choose to do?',
   'With a $100 strike, if the stock finishes at $120, its expiration payoff is $20 per share before subtracting the premium paid.',
-  'Call payoff at expiration = max(final stock price − strike, 0).','Example stock $120, strike $100.',
-  'course(1).txt — Week 11, Module 10 mentions option terminology; exact explanation is standard textbook knowledge.',true),
+  'Call payoff at expiration = max(final stock price − strike, 0).','Example stock $120, strike $100.'),
  put:explainEntry('Put option','What can the owner of a put option choose to do?',
   'With a $100 strike, if the stock finishes at $80, its expiration payoff is $20 per share before subtracting the premium paid.',
-  'Put payoff at expiration = max(strike − final stock price, 0).','Example stock $80, strike $100.',
-  'course(1).txt — Week 11, Module 10 mentions option terminology; exact explanation is standard textbook knowledge.',true),
+  'Put payoff at expiration = max(strike − final stock price, 0).','Example stock $80, strike $100.'),
  payoff:explainEntry('Payoff versus profit','How much would an option position pay, and how much would remain after its initial cost?',
   'If an option pays $20 at expiration and cost $5, payoff is $20 and profit is $15 per share before other trading costs.',
-  'Profit = expiration payoff − premium paid.','Example: payoff $20, premium $5.',SOURCE.C42,true),
+  'Profit = expiration payoff − premium paid.','Example: payoff $20, premium $5.'),
  rate:explainEntry('Risk-free rate','Which interest-rate assumption is used to discount future option payments?',
   'Entering 5% means the model uses the number 0.05 per year, not five dollars.',
-  'Decimal annual rate = entered percentage / 100.','Example: 5% → 0.05.',SOURCE.C49,true),
+  'Decimal annual rate = entered percentage / 100.','Example: 5% → 0.05.'),
  dividend:explainEntry('Dividend yield','What stock-payout rate should be included in this calculation?',
   'Entering a continuous dividend yield of 2% means the model uses 0.02 per year.',
-  'Decimal annual yield = entered percentage / 100.','Example: 2% → 0.02.',SOURCE.C49,true),
+  'Decimal annual yield = entered percentage / 100.','Example: 2% → 0.02.'),
  returns:explainEntry('Historical returns','What fraction did a price gain or lose over each of the periods you supplied?',
   'If a price went from $100 to $103 in a period, its simple return is (103 − 100) / 100 = 0.03, or 3%.',
-  'Simple return = (ending price / starting price) − 1.','Example: 100, 103.',
-  'course(1).txt — Week 4, Module 4 asks for stock return calculations; method is standard textbook knowledge.',true),
+  'Simple return = (ending price / starting price) − 1.','Example: 100, 103.'),
  premium:explainEntry('Option premium','How much does one share of an option contract cost to purchase, or bring in when sold?',
   'If a contract covers 100 shares and the quoted premium is $2 per share, the amount paid or received is $200 before fees.',
   'Total premium amount = price per share × shares per contract × number of contracts.',
-  'Example: $2 × 100 shares × 1 contract = $200.',
-  'course(1).txt — Week 11, Module 10 mentions option premiums; arithmetic and wording are standard textbook knowledge.',true)
+  'Example: $2 × 100 shares × 1 contract = $200.')
 });
 function term(label,key){return `<button type="button" class="term-link" data-term="${esc(key)}">${esc(label)}</button>`;}
 function toast(message,error=false){const el=$('toast');el.textContent=message;el.className='toast '+(error?'error':'');el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.hidden=true,5500);}
@@ -114,26 +90,6 @@ async function api(path,body){const opt=body===undefined?{}:{method:'POST',heade
 }
 function notice(message){$('watchlist-notice').textContent=message;$('watchlist-notice').hidden=!message;}
 function view(name){if(window.atlasNavigate)window.atlasNavigate(name);}
-function iexStatus(){return explainEntry('IEX data status','What market data is Atlas using?',
-  state.configured?'Alpaca credentials are present. Atlas requests single-exchange IEX data; individual quotes still need to load.':'No Alpaca key pair was found, so current quotes cannot be displayed.',
-  'Request feed=iex. IEX is a single exchange, not consolidated market data.','Configured: '+state.configured+'; IEX quote load: '+state.feedOk,
-  'perplexity(1).txt — lines 125–137; Alpaca API stock snapshots feed=iex.',true);}
-function quoteExplain(sym,key,label,value){const q=state.quotes[sym]||{};
-  const date=stamp(q.trade_time),base=`Ticker ${sym}; Alpaca feed IEX; last trade ${q.last}; trade time ${q.trade_time}; session close ${q.day_close}; prior close ${q.prev_close}`;
-  let question,example,formula,inputs=base;
-  if(key==='last'){question='What price was reported in the latest stock trade?';example=q.last==null?'No IEX trade is available for this ticker. Illustrative textbook example, not a quote: a reported trade at $102 means that trade took place at $102 per share.':`For ${sym}, Alpaca reports ${money(q.last)} for the latest trade at ${date}.`;formula='Direct reported value: latestTrade.p; no arithmetic.';}
-  else if(key==='day_change'){question='How many dollars higher or lower is the latest daily bar close than the previous closing price?';example=q.day_change==null?'No IEX quote is available. Illustrative textbook example, not an observed quote: $102 − $100 = +$2.':`For ${sym}, ${money(q.day_close)} − ${money(q.prev_close)} = ${signedMoney(q.day_change)}.`;formula='Day dollar change = latest daily session price − previous daily close.';}
-  else if(key==='day_change_percent'){question='How large is today’s price change compared with the previous close?';example=q.day_change_percent==null?'No IEX quote is available. Illustrative textbook example, not an observed quote: ($102 − $100) ÷ $100 × 100 = +2%.':`For ${sym}, (${fixed(q.day_close)} − ${fixed(q.prev_close)}) ÷ ${fixed(q.prev_close)} × 100 = ${percent(q.day_change_percent)}.`;formula='Day percentage change = (daily session price − previous close) ÷ previous close × 100.';}
-  else {question=`What ${label.toLowerCase()} was reported for this stock?`;example=value==null?'No value for this field was supplied in the IEX snapshot; no real-number example can be calculated from this response.':`For ${sym}, Alpaca reports ${fixed(value)} as its ${label.toLowerCase()} in the latest IEX snapshot.`;formula='Direct reported field in Alpaca snapshot; no arithmetic.';inputs=`Ticker ${sym}; field ${key}; value ${value}; snapshot retrieved at ${$('refresh-time').textContent}`;}
-  return explainEntry(sym+' — '+label,question,example,formula,inputs,'not explained in source',true);
-}
-function historyExplain(sym,bars,label){if(!bars.length)return explainEntry(sym+' — '+label,'What happened to the reported prices?','not explained in source','not explained in source','No chart data.','not explained in source',true);
- const first=bars[0],last=bars[bars.length-1];return explainEntry(`${sym} — ${label}`,'How did the stock’s historical closing prices change over the selected period?',
-  `The first displayed closing price is ${money(first.close)} (${first.date}); the last is ${money(last.close)} (${last.date}). The difference is ${signedMoney(Number(last.close)-Number(first.close))}.`,
-  'Difference between two displayed closes = last close − first close. Chart line connects actual daily closing prices.',
-  `${sym}, ${label==='Sparkline'?'1M':state.range}; ${bars.length} split-adjusted daily closing observations, Alpaca IEX.`,
-  'not explained in source',true);
-}
 function svgLine(points,color='var(--ink)',zero=false){if(!points.length)return '';
  const min=Math.min(...points),max=Math.max(...points),span=Math.max(max-min,1e-9),coords=points.map((n,i)=>`${(i/(points.length-1||1)*800).toFixed(2)},${(190-(n-min)/span*170).toFixed(2)}`).join(' ');
  return `<svg viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="${color}" stroke-width="3" points="${coords}" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
@@ -144,9 +100,9 @@ function renderRows(){if(!state.symbols.length){$('watchlist-rows').innerHTML='<
   if(Number.isFinite(Number(q.day_change))&&q.day_change!==null&&q.day_change!==undefined)change=signedMoney(q.day_change);
   if(Number.isFinite(Number(q.day_change_percent))&&q.day_change_percent!==null&&q.day_change_percent!==undefined)dc=percent(q.day_change_percent);
   return `<div class="watch-row"><button class="ticker-open" data-stock="${esc(s)}" aria-label="Open ${esc(s)} details">${esc(s)}</button>
-    ${valueBtn(q.last==null?unavailable:money(q.last),'Last trade',quoteExplain(s,'last','Last trade',q.last))}
-    ${valueBtn(dc+' / '+change,'Day change',quoteExplain(s,'day_change_percent','Day change',q.day_change_percent),'delta '+(Number(q.day_change)<0?'negative':'positive'))}
-    <button class="price-spark" data-spark="${esc(s)}" aria-label="Explain ${esc(s)} historical sparkline">${bars.length>=2?svgLine(bars,Number(bars[bars.length-1])<Number(bars[0])?'var(--ink)':'var(--ink)'):'<small>History unavailable</small>'}</button>
+    ${valueDisplay(q.last==null?unavailable:money(q.last),'Last trade')}
+    ${valueDisplay(dc+' / '+change,'Day change','delta '+(Number(q.day_change)<0?'negative':'positive'))}
+    <div class="price-spark" role="img" aria-label="${esc(s)} price history">${bars.length>=2?svgLine(bars):'<small>History unavailable</small>'}</div>
     <button class="row-remove" data-remove="${esc(s)}" aria-label="Remove ${esc(s)}">Remove</button></div>`;
  }).join('');pruneExamples();
 }
@@ -155,7 +111,7 @@ let quoteBusy=false;
 async function refreshQuotes(){if(quoteBusy)return; if(!state.symbols.length){notice('');$('status-label').textContent='Watchlist empty';renderRows();return;}
  quoteBusy=true;try{const r=await api('/api/quotes?symbols='+encodeURIComponent(state.symbols.join(',')));
   if(r.feed!=='iex')throw Error('Unexpected quote feed.');state.quotes=r.quotes||{};state.feedOk=true;$('quote-status').classList.toggle('live',state.feedOk);
-  $('status-label').textContent=state.feedOk?'Quotes available':'Quotes unavailable';$('refresh-time').innerHTML=valueBtn(stamp(r.retrieved_at),'Data retrieved',explainEntry('Data retrieval time','When did this screen retrieve the quote response?',`The response was retrieved at ${stamp(r.retrieved_at)}. The actual latest trade may have an earlier time.`, 'Direct timestamp returned by the gateway; no calculation.',`Alpaca IEX response retrieved_at=${r.retrieved_at}`,'not explained in source',true),'small');
+  $('status-label').textContent=state.feedOk?'Quotes available':'Quotes unavailable';$('refresh-time').innerHTML=valueDisplay(stamp(r.retrieved_at),'Data retrieved','small');
   notice('');renderRows();if(state.detail)renderStockStats();
  }catch(e){state.feedOk=false;state.quotes={};$('refresh-time').textContent='';$('quote-status').classList.remove('live');$('status-label').textContent='Quotes unavailable';notice(e.message);renderRows();}finally{quoteBusy=false;}
 }
@@ -176,7 +132,7 @@ async function refreshHistories(force=false){
 }
 async function openDetail(sym){if(!state.symbols.includes(sym))return;state.detail=sym;state.range='3M';state.detailBars=[];$('stock-title').textContent=sym;
  $('stock-detail').hidden=false;document.querySelectorAll('[data-range]').forEach(b=>b.classList.toggle('active',b.dataset.range===state.range));
- renderStockStats();$('stock-chart').textContent='Loading IEX price history…';$('stock-news').textContent='Loading ticker news…';
+ renderStockStats();$('stock-chart').textContent='Loading IEX price history…';$('chart-caption').textContent='';$('stock-news').textContent='Loading ticker news…';
  const results=await Promise.allSettled([loadHistory(sym,'3M'),loadNews(sym)]);
  $('stock-detail').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -184,16 +140,84 @@ function renderStockStats(){const sym=state.detail;if(!sym)return;const q=state.
  const specs=[['Latest trade','last',q.last,money],['Previous close','prev_close',q.prev_close,money],
   ['Day open','open',q.open,money],['Day high','high',q.high,money],['Day low','low',q.low,money],
   ['Day volume','volume',q.volume,x=>fixed(x,0)],['Bid','bid',q.bid,money],['Ask','ask',q.ask,money]];
- $('stock-stats').innerHTML=specs.map(([label,key,n,fn])=>`<div class="stat-card"><small>${esc(label)}</small>${valueBtn(n==null?'Unavailable':fn(n),label,quoteExplain(sym,key,label,n))}</div>`).join('');
+ $('stock-stats').innerHTML=specs.map(([label,key,n,fn])=>`<div class="stat-card"><small>${esc(label)}</small><div class="value-display"><strong>${esc(n==null?'Unavailable':fn(n))}</strong></div></div>`).join('');
 }
-function renderStockChart(){const sym=state.detail;if(!sym)return;const bars=state.detailBars||[];
- $('stock-chart').innerHTML=bars.length>=2?`<button type="button" data-chart="${esc(sym)}" aria-label="Explain ${esc(sym)} historical prices">${svgLine(bars.map(b=>Number(b.close)))}</button>`:'No historical daily prices were returned for this period.';
- $('chart-caption').innerHTML=bars.length?`<button type="button" class="term-link" data-chart="${esc(sym)}">${esc(bars[0].date)} to ${esc(bars[bars.length-1].date)} · ${bars.length} split-adjusted daily observations</button> · Alpaca IEX · <button class="term-link" data-term="iex">What is IEX?</button>`:'No prices for selected period.';
+// The SVG uses the chart's real pixel dimensions, so labels and lines stay inside it.
+function chartNumber(value){return value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value))?Number(value):null;}
+// Use Eastern wall-clock minutes so the session axis also works across DST changes.
+const chartETClock=new Intl.DateTimeFormat('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZone:'America/New_York'});
+function chartETMinute(stamp){
+ const ms=Date.parse(stamp);if(!Number.isFinite(ms))return NaN;
+ const parts=chartETClock.formatToParts(new Date(ms));
+ const n=type=>Number(parts.find(p=>p.type===type).value);
+ return n('hour')*60+n('minute')+n('second')/60;
+}
+function chartBars(){return (state.detailBars||[]).filter(b=>b&&chartNumber(b.close)!==null&&/^\d{4}-\d{2}-\d{2}$/.test(b.date)&&
+ (state.range!=='1D'||(Number.isFinite(chartETMinute(b.timestamp))&&chartETMinute(b.timestamp)<=960))).slice().sort((a,b)=>(a.timestamp||a.date).localeCompare(b.timestamp||b.date));}
+function priceHistorySVG(bars,width,height){
+ const closes=bars.map(b=>Number(b.close));
+ const highs=bars.map(b=>chartNumber(b.high)).filter(n=>n!==null);
+ const lows=bars.map(b=>chartNumber(b.low)).filter(n=>n!==null);
+ let min=Math.min(...closes,...lows),max=Math.max(...closes,...highs);
+ if(min===max){const pad=Math.max(Math.abs(min)*.01,.01);min-=pad;max+=pad;}
+ const span=max-min,decimals=Math.min(8,Math.max(2,Math.ceil(-Math.log10(span/4))+1));
+ const price=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:decimals});
+ const ticks=Array.from({length:5},(_,i)=>max-span*i/4);
+ const left=Math.max(56,...ticks.map(n=>price(n).length*7+17)),right=18,top=16,bottom=height-37;
+ if(width-left-right<20||bottom<=top)return '';
+ const plotWidth=width-left-right,plotHeight=bottom-top;
+ const intraday=bars.every(b=>b.timestamp&&Number.isFinite(Date.parse(b.timestamp)));
+ const oneDay=intraday&&bars[0].date===bars.at(-1).date;
+ const fixedDay=state.range==='1D'&&oneDay;
+ // Preserve available premarket observations, but reserve the full normal session.
+ const sessionStart=fixedDay?Math.min(570,chartETMinute(bars[0].timestamp)):570;
+ const sessionEnd=960;
+ const sessionX=minute=>left+plotWidth*(minute-sessionStart)/(sessionEnd-sessionStart);
+ const x=i=>fixedDay?sessionX(chartETMinute(bars[i].timestamp)):left+(bars.length===1?plotWidth/2:plotWidth*i/(bars.length-1));
+ const y=n=>top+(max-n)/span*plotHeight;
+ const dateFormat=new Intl.DateTimeFormat('en-US',intraday?{...(oneDay?{}:{month:'short',day:'numeric'}),hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'America/New_York'}:{month:'short',day:'numeric',...(bars[0].date.slice(0,4)!==bars.at(-1).date.slice(0,4)?{year:'2-digit'}:{}),timeZone:'UTC'});
+ const count=Math.min(bars.length,Math.max(2,Math.min(6,Math.floor(plotWidth/(intraday&&!oneDay?112:65))+1)));
+ const indices=count===1?[0]:Array.from({length:count},(_,i)=>Math.round(i*(bars.length-1)/(count-1)));
+ const grid=ticks.map(n=>`<line x1="${left}" y1="${y(n)}" x2="${width-right}" y2="${y(n)}" stroke="var(--line)" stroke-width="1"/><text x="${left-9}" y="${y(n)}" dy=".35em" text-anchor="end">${esc(price(n))}</text>`).join('');
+ const axisTick=(pos,label,anchor)=>`<line x1="${pos}" y1="${bottom}" x2="${pos}" y2="${bottom+5}" stroke="var(--line)"/><text x="${pos}" y="${bottom+21}" text-anchor="${anchor}">${esc(label)}</text>`;
+ const clockLabel=minute=>String(Math.floor(minute/60)).padStart(2,'0')+':'+String(Math.floor(minute%60)).padStart(2,'0');
+ let dates;
+ if(fixedDay){
+  const step=[30,60,90,120,180,240,480].find(n=>plotWidth*n/(sessionEnd-sessionStart)>=75)||480;
+  const minutes=[sessionStart];
+  for(let t=Math.ceil(sessionStart/step)*step;t<sessionEnd;t+=step){
+   if(sessionX(t)-sessionX(minutes.at(-1))>=65&&sessionX(sessionEnd)-sessionX(t)>=65)minutes.push(t);
+  }
+  minutes.push(sessionEnd);
+  dates=minutes.map((t,j)=>axisTick(sessionX(t),clockLabel(t),j===0?'start':j===minutes.length-1?'end':'middle')).join('');
+ }else{
+  dates=indices.map((i,j)=>axisTick(x(i),dateFormat.format(new Date(intraday?bars[i].timestamp:bars[i].date+'T00:00:00Z')),indices.length===1?'middle':j===0?'start':j===indices.length-1?'end':'middle')).join('');
+ }
+ const points=closes.map((n,i)=>`${x(i).toFixed(2)},${y(n).toFixed(2)}`).join(' ');
+ const mark=bars.length===1?`<circle cx="${x(0)}" cy="${y(closes[0])}" r="3" fill="var(--ink)"/>`:`<polyline points="${points}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+ return `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true" focusable="false"><g fill="var(--muted)" font-size="11">${grid}${dates}</g>${mark}</svg>`;
+}
+function renderStockChartPlot(){
+ const el=$('stock-chart'),bars=chartBars();
+ if(!state.detail||!bars.length||!el.clientWidth||!el.clientHeight)return;
+ el.innerHTML=priceHistorySVG(bars,el.clientWidth,el.clientHeight);
+}
+function renderStockChart(){
+ if(!state.detail)return;const bars=chartBars(),el=$('stock-chart');
+ if(!bars.length){el.textContent='No historical prices were returned for this period.';el.setAttribute('aria-label','Historical prices unavailable');$('chart-caption').textContent='No prices for selected period.';return;}
+ const highs=bars.map(b=>chartNumber(b.high)).filter(n=>n!==null),lows=bars.map(b=>chartNumber(b.low)).filter(n=>n!==null);
+ const range=highs.length===bars.length&&lows.length===bars.length?`Period high ${money(Math.max(...highs))} · Period low ${money(Math.min(...lows))}`:`Highest close ${money(Math.max(...bars.map(b=>Number(b.close))))} · Lowest close ${money(Math.min(...bars.map(b=>Number(b.close))))}`;
+ const interval={'1D':'5-minute','1W':'30-minute'}[state.range]||'daily';
+ const intraday=bars.every(b=>b.timestamp&&Number.isFinite(Date.parse(b.timestamp)));
+ const dates=bars[0].date===bars.at(-1).date?bars[0].date:`${bars[0].date} to ${bars.at(-1).date}`;
+ $('chart-caption').textContent=`${range} · ${dates} · ${bars.length} split-adjusted ${interval} observations · Alpaca IEX${intraday?(state.range==='1D'?' · Times ET · Normal session close 16:00 ET':' · Times ET · Gaps compressed'):''}`;
+ el.setAttribute('aria-label',`${state.detail} ${interval} closing prices. ${$('chart-caption').textContent}`);
+ renderStockChartPlot();
 }
 async function loadNews(sym){if(state.detail!==sym)return;
  try{const d=await api('/api/news?symbol='+encodeURIComponent(sym));
  if(state.detail!==sym)return;const articles=d.articles||[];
- $('stock-news').innerHTML=articles.length?articles.map((n,i)=>`<article class="news-item"><a href="${esc(n.url)}" rel="noopener noreferrer" target="_blank">${esc(n.headline)}</a><div class="meta">${esc(n.source)} · <button type="button" data-newsdate="${i}">${esc(stamp(n.created_at))}</button></div></article>`).join(''):'No ticker-specific news returned by Alpaca.';
+ $('stock-news').innerHTML=articles.length?articles.map(n=>`<article class="news-item"><a href="${esc(n.url)}" rel="noopener noreferrer" target="_blank">${esc(n.headline)}</a><div class="meta">${esc(n.source)} · <span>${esc(stamp(n.created_at))}</span></div></article>`).join(''):'No ticker-specific news returned by Alpaca.';
  state.currentNews=articles;
  }catch(e){$('stock-news').textContent=e.message;}
 }
@@ -245,8 +269,8 @@ function legHTML(i){return `<div class="leg-editor" data-leg-row="${i}">
 function renderLegs(){const el=$('legs-container');if(!el)return;el.innerHTML=Array.from({length:payoffLegs},(_,i)=>legHTML(i)).join('');}
 function switchTool(name){if(!tools[name])return;state.tool=name;const config=tools[name];
  document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===name));
- $('tool-code').textContent='COURSE / '+config.code;$('tool-title').innerHTML=esc(config.title)+' <button type="button" class="term-link" data-term="'+({ 'bs-call':'call','bs-put':'put','payoff':'payoff','comparison':'premium','iv':'implied','npv':'npv','irr':'irr','covariance':'covariance'}[name])+'" aria-label="Explain this financial term">What does this mean?</button>'; 
- $('tool-why').innerHTML=`<strong>Why would I use this?</strong> ${esc(config.why)} <span class="source-label">${STANDARD}</span>`;
+ $('tool-title').innerHTML=esc(config.title)+' <button type="button" class="term-link" data-term="'+({ 'bs-call':'call','bs-put':'put','payoff':'payoff','comparison':'premium','iv':'implied','npv':'npv','irr':'irr','covariance':'covariance'}[name])+'" aria-label="Explain this financial term">What does this mean?</button>';
+ $('tool-why').innerHTML=`<strong>Why would I use this?</strong> ${esc(config.why)}`;
  $('calculator-inputs').innerHTML=config.fields.map(fieldHTML).join('')+(name==='payoff'?'<div class="wide"><h3>Position legs</h3><p class="muted">Positive contracts = buy; negative contracts = sell. Premium is entered as a positive price for each leg.</p><div id="legs-container"></div><button type="button" class="button outlined" id="add-leg">Add option leg</button></div>':'');
  payoffLegs=1;if(name==='payoff')renderLegs();$('calculation-result').innerHTML='';
 }
@@ -281,7 +305,7 @@ function getFormInputs(){const config=tools[state.tool],body={};
  return body;
 }
 function metricItem(label,value,explanation){return `<div class="result-tile"><small>${esc(label)}</small>${valueBtn(value,label,explanation)}</div>`;}
-function calcInfo(title,q,example,formula,inputs,code){return explainEntry(title,q,example,formula,inputs,SOURCE[code],true);}
+function calcInfo(title,q,example,formula,inputs,code){return explainEntry(title,q,example,formula,inputs);}
 function metricBS(which,input,result){const code=which==='call'?'C49':'C50',price=result[which],type=which==='call'?'call':'put';
  const details=`Stock price $${fixed(input.spot)}; strike $${fixed(input.strike)}; days ${input.days}; annual volatility ${percent(input.volatility*100)}; rate ${percent(input.rate*100)}; continuous dividend yield ${percent(input.dividend_yield*100)}; years = ${fixed(result.time_years,8)}`;
  const formula='T = days / 365\nd1 = [ln(S/K) + (r − q + σ²/2)T] / (σ√T)\nd2 = d1 − σ√T\nCall = S e^(−qT) N(d1) − K e^(−rT) N(d2)\nPut = K e^(−rT) N(−d2) − S e^(−qT) N(−d1)\nN = standard normal cumulative distribution.';
@@ -353,19 +377,13 @@ async function submitCalc(e){e.preventDefault();const button=$('calculator-form'
 }
 function handleClick(e){const viewEl=e.target.closest('[data-view]');if(viewEl)return view(viewEl.dataset.view);
  const toolEl=e.target.closest('[data-tool]');if(toolEl)return switchTool(toolEl.dataset.tool);
- const exp=e.target.closest('[data-explain]');if(exp){const id=exp.dataset.explain;return showExplain(id==='iex-status'?iexStatus():state.examples.get(id));}
+ const exp=e.target.closest('[data-explain]');if(exp){const id=exp.dataset.explain;return showExplain(state.examples.get(id));}
  const termEl=e.target.closest('[data-term]');if(termEl)return showExplain(TERMS[termEl.dataset.term]);
  const tick=e.target.closest('[data-stock]');if(tick)return openDetail(tick.dataset.stock);
- const spark=e.target.closest('[data-spark]');if(spark)return showExplain(historyExplain(spark.dataset.spark,state.histories[spark.dataset.spark]||[],'Sparkline'));
- const chart=e.target.closest('[data-chart]');if(chart)return showExplain(historyExplain(chart.dataset.chart,state.detailBars||[],'Price chart'));
  const payoffChart=e.target.closest('[data-payoff-chart]');if(payoffChart)return showExplain(state.payoffExplain);
  const rem=e.target.closest('[data-remove]');if(rem)return removeTicker(rem.dataset.remove).catch(e=>toast(e.message,true));
  const range=e.target.closest('[data-range]');if(range){state.range=range.dataset.range;state.detailBars=[];$('chart-caption').textContent='';document.querySelectorAll('[data-range]').forEach(b=>b.classList.toggle('active',b===range));
   $('stock-chart').textContent='Loading price history…';return loadHistory(state.detail,state.range);}
- const newsDate=e.target.closest('[data-newsdate]');if(newsDate){const n=state.currentNews[Number(newsDate.dataset.newsdate)];if(!n)return;
-  return showExplain(explainEntry('News publication time','When did this reported article become available?',
-   `For ${state.detail}, the publisher reports publication on ${stamp(n.created_at)}.`,
-   'Direct publication timestamp provided by the Alpaca news record; no calculation.',`Ticker ${state.detail}; article ${n.headline}; reported timestamp ${n.created_at}`,'not explained in source',true));}
  const deleteLeg=e.target.closest('[data-delete-leg]');if(deleteLeg){const rows=[...document.querySelectorAll('[data-leg-row]')];if(rows.length<2)return;
   deleteLeg.closest('[data-leg-row]').remove();payoffLegs=rows.length-1;document.querySelectorAll('[data-delete-leg]').forEach(b=>b.disabled=payoffLegs===1);return;}
  if(e.target.closest('#add-leg')){if(document.querySelectorAll('[data-leg-row]').length>=12){toast('At most 12 legs.');return;}
@@ -373,6 +391,7 @@ function handleClick(e){const viewEl=e.target.closest('[data-view]');if(viewEl)r
 }
 async function init(){
  document.addEventListener('click',handleClick);
+ if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(renderStockChartPlot);observer.observe($('stock-chart'));}else{window.addEventListener('resize',renderStockChartPlot);}
  $('close-explain').addEventListener('click',closeExplain);$('explain-shade').addEventListener('click',closeExplain);
  document.addEventListener('keydown',e=>{if($('explain-panel').hidden)return;if(e.key==='Escape'){closeExplain();return;}if(e.key==='Tab'){const nodes=[...$('explain-panel').querySelectorAll('button:not([disabled]),a[href],input,select,textarea')];if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('explain-panel'))){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
  $('close-stock').addEventListener('click',()=>{state.detail='';$('stock-detail').hidden=true;});

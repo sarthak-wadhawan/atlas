@@ -253,25 +253,41 @@ def get_sparklines(symbols):
 
 def get_history(symbol,range_name):
     s=check_symbol(symbol)
-    days={'1M':35,'3M':105,'1Y':370}
-    if range_name not in days:raise ApiFailure('Chart range must be 1M, 3M, or 1Y.')
+    days={'1D':10,'1W':7,'1M':35,'3M':105,'1Y':370}
+    if range_name not in days:raise ApiFailure('Chart range must be 1D, 1W, 1M, 3M, or 1Y.')
     def load():
         now=datetime.now(timezone.utc)
-        start=(now-timedelta(days=days[range_name])).strftime('%Y-%m-%d')
+        timeframe={'1D':'5Min','1W':'30Min'}.get(range_name,'1Day')
+        intraday=timeframe!='1Day'
+        earliest=now-timedelta(days=days[range_name])
+        start=earliest.isoformat() if intraday else earliest.strftime('%Y-%m-%d')
         end=now.isoformat()
         out=[];page=None
         for _ in range(15):
-            params={'timeframe':'1Day','start':start,'end':end,'feed':ALPACA_FEED,'adjustment':'split','sort':'asc','limit':'1000'}
+            params={'timeframe':timeframe,'start':start,'end':end,'feed':ALPACA_FEED,'adjustment':'split','sort':'asc','limit':'1000'}
             if page:params['page_token']=page
             payload=alpaca_get('/v2/stocks/'+parse.quote(s,safe='')+'/bars',params)
             if not isinstance(payload,dict) or not isinstance(payload.get('bars'),list):raise ApiFailure('Unexpected Alpaca historical bar response.',502)
-            out.extend({'date':bar['t'][:10],'close':bar['c'],'open':bar.get('o'),
-                'high':bar.get('h'),'low':bar.get('l'),'volume':bar.get('v')}
-                for bar in payload['bars'] if isinstance(bar,dict) and 't' in bar and 'c' in bar)
+            for bar in payload['bars']:
+                if not isinstance(bar,dict) or 't' not in bar or 'c' not in bar:continue
+                stamp=bar['t']
+                date=stamp[:10]
+                if intraday:
+                    # Alpaca timestamps are RFC3339; use the exchange's Eastern date.
+                    moment=datetime.fromisoformat(stamp.replace('Z','+00:00'))
+                    date=moment.astimezone(market_events.ET).date().isoformat()
+                item={'date':date,'close':bar['c'],'open':bar.get('o'),
+                      'high':bar.get('h'),'low':bar.get('l'),'volume':bar.get('v')}
+                if intraday:item['timestamp']=stamp
+                out.append(item)
             page=payload.get('next_page_token')
             if not page:break
         else:raise ApiFailure('Historical data pagination limit reached.',502)
-        return {'symbol':s,'feed':ALPACA_FEED,'adjustment':'split','range':range_name,
+        if range_name=='1D' and out:
+            # Show the most recent Eastern trading date with available IEX bars.
+            latest=max(bar['date'] for bar in out)
+            out=[bar for bar in out if bar['date']==latest]
+        return {'symbol':s,'feed':ALPACA_FEED,'adjustment':'split','range':range_name,'timeframe':timeframe,
                 'bars':out,'retrieved_at':datetime.now(timezone.utc).isoformat()}
     return cached(('bars',ALPACA_FEED,s,range_name),180,load)
 
