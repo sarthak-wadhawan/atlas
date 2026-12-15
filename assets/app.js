@@ -217,18 +217,19 @@ function renderStockChart(){
 async function loadNews(sym){if(state.detail!==sym)return;
  try{const d=await api('/api/news?symbol='+encodeURIComponent(sym));
  if(state.detail!==sym)return;const articles=d.articles||[];
- $('stock-news').innerHTML=articles.length?articles.map(n=>`<article class="news-item"><a href="${esc(n.url)}" rel="noopener noreferrer" target="_blank">${esc(n.headline)}</a><div class="meta">${esc(n.source)} · <span>${esc(stamp(n.created_at))}</span></div></article>`).join(''):'No ticker-specific news returned by Alpaca.';
+ $('stock-news').innerHTML=articles.length?articles.map(n=>`<article class="news-item"><a href="${esc(safeNewsURL(n.url))}" rel="noopener noreferrer" target="_blank">${esc(n.headline)}</a><div class="meta">${esc(n.source)} · <span>${esc(stamp(n.created_at))}</span></div></article>`).join(''):'No ticker-specific news returned by Alpaca.';
  state.currentNews=articles;
  }catch(e){$('stock-news').textContent=e.message;}
 }
-async function addTicker(sym){const result=await api('/api/watchlist',{action:'add',symbols:[sym.toUpperCase().trim()]});
+function safeNewsURL(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:'#';}catch{return '#';}}
+async function addTicker(sym){const ticker=sym.trim();if(!/^[A-Za-z][A-Za-z0-9.\-]{0,9}$/.test(ticker))throw Error('Enter a valid ticker.');const result=await api('/api/watchlist',{action:'add',symbols:[ticker.toUpperCase()]});
  state.symbols=result.symbols;renderRows();notice(result.duplicates.length?result.duplicates.join(', ')+' already in watchlist.':'');
  await Promise.allSettled([refreshQuotes(),loadHistory(sym.toUpperCase().trim(),'1M')]);}
 async function removeTicker(sym){const r=await api('/api/watchlist',{action:'remove',symbol:sym});state.symbols=r.symbols;
  delete state.quotes[sym];delete state.histories[sym];if(state.detail===sym){state.detail='';$('stock-detail').hidden=true;}renderRows();}
 async function importYahoo(){const file=$('yahoo-file').files[0];if(!file){toast('Select a Yahoo Finance watchlist export first.',true);return;}
- if(file.size>2_000_000){toast('The export exceeds 2 MB.',true);return;}
- try{const result=await api('/api/watchlist',{action:'import_yahoo',content:await file.text()});
+ if(!/\.csv$/i.test(file.name)||file.size===0||file.size>256_000){toast('Choose a nonempty .csv file under 256 KB.',true);return;}
+ try{const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());const result=await api('/api/watchlist',{action:'import_yahoo',filename:file.name,content});
  state.symbols=result.symbols;renderRows();notice(`${result.added.length} new ticker(s) imported from the selected export; ${result.duplicates.length} already present.`);
  await refreshQuotes();await refreshHistories();$('yahoo-file').value='';
  }catch(e){notice(e.message);toast(e.message,true);}}
@@ -289,10 +290,10 @@ function getFormInputs(){const config=tools[state.tool],body={};
   body.cash_flows=raw.map(Number);
  }
  if(state.tool==='covariance'){
-  const series={};for(const line of body.series.split(/\n/).map(x=>x.trim()).filter(Boolean)){
+  const series=Object.create(null);for(const line of body.series.split(/\n/).map(x=>x.trim()).filter(Boolean)){
    const index=line.indexOf(':');if(index<1)throw Error('Each line must be: asset name: return 1, return 2, ...');
    const key=line.slice(0,index).trim(),values=line.slice(index+1).split(',').map(x=>x.trim());
-   if(!key||Object.hasOwn(series,key)||values.some(x=>!x||!Number.isFinite(Number(x))))throw Error('Provide unique asset names and comma-separated decimal return values.');
+   if(!/^[A-Za-z0-9][A-Za-z0-9 ._\-]{0,19}$/.test(key)||Object.hasOwn(series,key)||values.some(x=>!x||!Number.isFinite(Number(x))))throw Error('Provide unique asset names and comma-separated decimal return values.');
    series[key]=values.map(Number);
   }
   body.series=series;

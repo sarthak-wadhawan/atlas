@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atlas</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
 <script src="/assets/theme.js"></script>
@@ -160,7 +160,7 @@
         <div class="tabs stocks-tabs" role="group" aria-label="Stock research"><button type="button" data-stock-tab="watchlist" class="selected">Watchlist</button><button type="button" data-stock-tab="momentum">Stock picks</button></div>
         <div id="watchlist-content"><div class="surface watchlist-actions">
           <form id="add-form" class="inline-form"><label for="add-symbol">Add ticker</label><input id="add-symbol" aria-label="Ticker to add" required maxlength="10" placeholder="e.g. AAPL" autocapitalize="characters"><button class="button blue" type="submit">Add</button></form>
-          <div class="import-area"><label for="yahoo-file">Import an existing Yahoo Finance watchlist</label><div class="inline-form"><input id="yahoo-file" type="file" accept=".csv,.txt,text/csv,text/plain" aria-label="Yahoo Finance exported CSV"><button class="button outlined" type="button" id="import-yahoo">Import selected file</button></div><small>Choose an exported file with a Symbol or Ticker column. This does not sign in to Yahoo.</small></div>
+          <div class="import-area"><label for="yahoo-file">Import an existing Yahoo Finance watchlist</label><div class="inline-form"><input id="yahoo-file" type="file" accept=".csv,text/csv" aria-label="Yahoo Finance exported CSV"><button class="button outlined" type="button" id="import-yahoo">Import selected file</button></div><small>Choose an exported file with a Symbol or Ticker column. This does not sign in to Yahoo.</small></div>
         </div>
         <div id="watchlist-notice" class="notice" role="status" hidden></div>
         <section class="surface watchlist-panel">

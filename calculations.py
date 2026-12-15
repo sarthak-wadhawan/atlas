@@ -1,6 +1,7 @@
 """Deterministic financial calculations used by Atlas."""
 from __future__ import annotations
 import math
+import re
 
 
 class CalculationError(ValueError):
@@ -166,7 +167,7 @@ def irr(cash_flows):
 def sample_covariance(series):
     if not isinstance(series,dict) or not 2<=len(series)<=12:
         raise CalculationError("Supply return series for 2–12 assets.")
-    if any(not isinstance(k,str) or not k.strip() or len(k)>20 for k in series):
+    if any(not isinstance(k,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._\-]{0,19}",k) for k in series):
         raise CalculationError("Each asset needs a valid label.")
     vals={}
     for key,arr in series.items():
@@ -193,7 +194,7 @@ def calculate(action,data):
         if option_type not in ("call","put"):
             raise CalculationError("Option type must be call or put.")
         contract=data.get("contract_id")
-        if not isinstance(contract,str) or not contract.strip() or len(contract)>100:
+        if not isinstance(contract,str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._:/\-]{0,99}",contract.strip()):
             raise CalculationError("Provide the observed contract identifier (ticker, expiration and option type).")
         model=black_scholes(**{k:data.get(k) for k in ("spot","strike","days","volatility","rate","dividend_yield")})
         result=price_comparison(model[option_type],data.get("market_price"))

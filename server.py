@@ -22,6 +22,7 @@ import market_events
 import momentum
 import atlas_auth
 import cloud_store
+import demo_session
 
 ROOT=Path(__file__).resolve().parent
 DB=ROOT/'data'/'research.sqlite3'
@@ -102,9 +103,9 @@ def _alpaca_error_message(http_error):
     return f'Alpaca returned HTTP {code}.'
 
 def check_symbol(value):
-    if not isinstance(value,str) or not SYMBOL_RE.fullmatch(value.strip().upper()):
+    if not isinstance(value,str) or not value.isascii() or not SYMBOL_RE.fullmatch(value.strip(' ').upper()):
         raise ApiFailure('Use a valid stock ticker (letters, digits, period or hyphen; up to 10 characters).')
-    return value.strip().upper()
+    return value.strip(' ').upper()
 
 def db_open():
     DB.parent.mkdir(parents=True,exist_ok=True)
@@ -115,6 +116,7 @@ def db_open():
     return con
 
 def watchlist_list(user_id=None):
+    if isinstance(user_id,demo_session.Session): return list(user_id.symbols)
     if cloud_store.enabled(): return cloud_store.watchlist(user_id)['symbols']
     with DB_LOCK,closing(db_open()) as con:
         if user_id is None: return [row[0] for row in con.execute('SELECT symbol FROM watchlist_symbols ORDER BY added_at,symbol')]
@@ -124,6 +126,12 @@ def watchlist_add(symbols,user_id=None):
     if not isinstance(symbols,list) or len(symbols)>500:
         raise ApiFailure('Supply a list of up to 500 ticker symbols.')
     clean=list(dict.fromkeys(check_symbol(s) for s in symbols))
+    if isinstance(user_id,demo_session.Session):
+        existing=set(user_id.symbols)
+        if len(existing.union(clean))>demo_session.MAX_SYMBOLS: raise ApiFailure('Demo watchlist limit is 50 unique tickers.')
+        added=[s for s in clean if s not in existing]
+        user_id.symbols.extend(added)
+        return {'added':added,'duplicates':[s for s in clean if s in existing],'symbols':list(user_id.symbols)}
     if cloud_store.enabled(): return cloud_store.watchlist(user_id,'add',clean)
     with DB_LOCK,closing(db_open()) as con:
         if user_id is None: existing={x[0] for x in con.execute('SELECT symbol FROM watchlist_symbols')}
@@ -138,6 +146,9 @@ def watchlist_add(symbols,user_id=None):
 
 def watchlist_remove(symbol,user_id=None):
     sym=check_symbol(symbol)
+    if isinstance(user_id,demo_session.Session):
+        user_id.symbols=[s for s in user_id.symbols if s!=sym]
+        return {'symbols':list(user_id.symbols)}
     if cloud_store.enabled(): return cloud_store.watchlist(user_id,'remove',[sym])
     with DB_LOCK,closing(db_open()) as con:
         if user_id is None: con.execute('DELETE FROM watchlist_symbols WHERE symbol=?',(sym,))
@@ -146,30 +157,57 @@ def watchlist_remove(symbol,user_id=None):
     return {'symbols':watchlist_list(user_id)}
 
 def yahoo_symbols(text):
-    """Yahoo *exported file* import, not unsupported account/session access."""
-    if not isinstance(text,str) or len(text)>2_000_000:
-        raise ApiFailure('Yahoo export must be text and smaller than 2 MB.')
-    if not text.strip():raise ApiFailure('Yahoo export is empty.')
-    sample=text.lstrip('\ufeff')
+    """Validate the entire comma-separated export before changing a watchlist."""
+    if not isinstance(text,str) or len(text)>256_000 or len(text.encode('utf-8',errors='surrogatepass'))>256_000:
+        raise ApiFailure('CSV must be UTF-8 text smaller than 256 KB.')
+    sample=text.removeprefix('\ufeff')
+    if not sample.strip() or any(ord(c)<32 and c not in '\r\n' or ord(c)==127 or 128<=ord(c)<=159 for c in sample):
+        raise ApiFailure('CSV is empty or contains invalid control characters.')
     try:
-        dialect=csv.Sniffer().sniff(sample[:3000],delimiters=',;\t')
-    except csv.Error:dialect=csv.excel
-    rows=list(csv.reader(io.StringIO(sample),dialect))
-    if len(rows)>1500:raise ApiFailure('Yahoo export exceeds 1,500 rows.')
-    if not rows:raise ApiFailure('No rows in export.')
+        rows=list(csv.reader(io.StringIO(sample,newline=''),strict=True))
+    except csv.Error:
+        raise ApiFailure('Malformed CSV export.') from None
+    if not rows or len(rows)>501:raise ApiFailure('CSV must contain a header and at most 500 rows.')
     headers=[v.strip().lower().replace(' ','').replace('_','') for v in rows[0]]
-    idx=next((i for i,v in enumerate(headers) if v in ('symbol','ticker')),None)
-    if idx is None:
-        # Clipboard/watchlist text supplied manually, not arbitrary CSV guessed to be a Yahoo export.
-        raise ApiFailure('Expected a Yahoo Finance export with a Symbol or Ticker column. No ticker column found.')
-    symbols=[];invalid=[]
+    tickers={'symbol','ticker'}
+    numeric={'currentprice','lastprice','price','change','changepercent','open','high','low','volume','purchaseprice','quantity','commission','highlimit','lowlimit','marketvalue','costbasis'}
+    dates={'date','tradedate'}
+    allowed=tickers|numeric|dates|{'time','comment','transactiontype'}
+    if sum(h in tickers for h in headers)!=1:
+        raise ApiFailure('Expected exactly one Symbol or Ticker column.')
+    if len(headers)!=len(set(headers)) or any(h not in allowed for h in headers):
+        raise ApiFailure('Unsupported or duplicate CSV columns.')
+    idx=next(i for i,h in enumerate(headers) if h in tickers)
+    symbols=[]
     for i,row in enumerate(rows[1:],2):
-        if not row or all(not x.strip() for x in row):continue
-        if len(row)<=idx:invalid.append(f'row {i}');continue
-        try:symbols.append(check_symbol(row[idx]))
-        except ApiFailure:invalid.append(f'row {i}: {row[idx][:24]}')
-    if invalid:raise ApiFailure('Invalid export symbols: '+', '.join(invalid[:7])+('…' if len(invalid)>7 else ''))
-    if not symbols:raise ApiFailure('No valid tickers in the Yahoo export.')
+        if not row:continue
+        if len(row)!=len(headers):raise ApiFailure(f'Invalid export: row {i} has the wrong number of columns.')
+        try:
+            symbols.append(check_symbol(row[idx]))
+        except ApiFailure:raise ApiFailure(f'Invalid export ticker at row {i}.') from None
+        for h,raw in zip(headers,row):
+            if h in tickers:continue
+            v=raw.strip()
+            if not v:continue
+            # No scripts, markup, formulas, multi-line cells or arbitrary code.
+            if len(raw)>200 or any(c in raw for c in '\r\n'):
+                raise ApiFailure(f'Invalid export cell at row {i}.')
+            if h in numeric:
+                valid=re.fullmatch(r'-?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]{1,3})?%?',v,re.ASCII)
+                if valid:
+                    import math
+                    valid=math.isfinite(float(v.rstrip('%')))
+            elif h in dates:
+                valid=False
+                for fmt in ('%Y/%m/%d','%Y-%m-%d','%m/%d/%Y'):
+                    try:datetime.strptime(v,fmt);valid=True;break
+                    except ValueError:pass
+            elif h=='time':
+                valid=re.fullmatch(r'(?:[01]?[0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?(?: (?:EST|EDT|ET|UTC|GMT|AM|PM))?',v,re.ASCII)
+            else:
+                valid=re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 .,!?_\-]{0,199}',v,re.ASCII)
+            if not valid:raise ApiFailure(f'Invalid or unsafe export cell at row {i}.')
+    if not symbols:raise ApiFailure('No valid tickers in the CSV export.')
     return list(dict.fromkeys(symbols))
 
 def alpaca_get(route,params):
@@ -340,7 +378,8 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get('Content-Type','').split(';',1)[0].strip().lower()!='application/json':raise ApiFailure('JSON request body required.',415)
         length=int(self.headers.get('Content-Length','0'))
         if length<2 or length>limit:raise ApiFailure('Invalid request body size.',413)
-        try:data=json.loads(self.rfile.read(length))
+        def invalid_constant(value):raise ValueError('Invalid JSON number.')
+        try:data=json.loads(self.rfile.read(length),parse_constant=invalid_constant)
         except (ValueError,UnicodeDecodeError):raise ApiFailure('Malformed JSON.') from None
         if not isinstance(data,dict):raise ApiFailure('JSON object required.')
         return data
@@ -348,35 +387,45 @@ class Handler(BaseHTTPRequestHandler):
         try:
             self._check_host()
             url=parse.urlsplit(self.path);path=url.path
-            params=parse.parse_qs(url.query)
+            if len(self.path)>8192:raise ApiFailure('Request URL is too long.',414)
+            params=parse.parse_qs(url.query,max_num_fields=20)
             one=lambda k,d='':params.get(k,[d])[0]
             if method=='GET' and path=='/':return self._text(ROOT/'index.html','text/html; charset=utf-8')
             sid=atlas_auth.cookie_value(self.headers.get('Cookie'),atlas_auth.SESSION_COOKIE)
             fid=atlas_auth.cookie_value(self.headers.get('Cookie'),atlas_auth.FLOW_COOKIE)
+            demo=demo_session.load(self.headers.get('Cookie')) if not sid else None
             if method=='GET' and path in ('/login','/login.html'):return self._text(ROOT/'login.html','text/html; charset=utf-8')
             if method=='GET' and path=='/auth/callback':
                 try:
                     if one('error') or one('error_code'):raise atlas_auth.AuthError('Sign-in failed.',401)
                     location,cookies=atlas_auth.callback(one('code'),fid,sid)
-                    return self._redirect(location,cookies)
+                    return self._redirect(location,[*cookies,demo_session.cookie()])
                 except atlas_auth.AuthError:
                     atlas_auth.drop_flow(fid)
                     return self._redirect('/login?error=callback',[atlas_auth.cookie(atlas_auth.FLOW_COOKIE,'',0)])
             if method=='GET' and path=='/api/auth/session':
+                if demo:return self._json({'user':demo.user,'recovery':False})
                 if cloud_store.enabled():
                     atlas_auth.config(); cloud_store.config()
                 session=atlas_auth.get_session(sid)
                 return self._json({'user':session['user'] if session and not session['recovery'] else None,'recovery':bool(session and session['recovery'])})
             if method=='POST' and path.startswith('/api/auth/'):
                 self._check_origin(required=True); data=self._body(8192); action=path.rsplit('/',1)[1]
+                if action=='demo':
+                    # Never create a real account or use a shared password.
+                    if sid:atlas_auth.logout(sid)
+                    if fid:atlas_auth.drop_flow(fid)
+                    fresh=demo_session.new()
+                    return self._json({'redirect':'/#'+atlas_auth.safe_next(data.get('next'))},cookies=[fresh.cookie(),atlas_auth.cookie(atlas_auth.SESSION_COOKIE,'',0),atlas_auth.cookie(atlas_auth.FLOW_COOKIE,'',0)])
                 if action=='logout':
-                    atlas_auth.logout(sid);atlas_auth.drop_flow(fid)
-                    return self._json({'redirect':'/'},cookies=[atlas_auth.cookie(atlas_auth.SESSION_COOKIE,'',0),atlas_auth.cookie(atlas_auth.FLOW_COOKIE,'',0)])
+                    if sid:atlas_auth.logout(sid)
+                    if fid:atlas_auth.drop_flow(fid)
+                    return self._json({'redirect':'/'},cookies=[atlas_auth.cookie(atlas_auth.SESSION_COOKIE,'',0),atlas_auth.cookie(atlas_auth.FLOW_COOKIE,'',0),demo_session.cookie()])
                 if action=='reset':
                     atlas_auth.update_password(sid,data.get('password'))
                     return self._json({'redirect':'/login?updated=1'},cookies=[atlas_auth.cookie(atlas_auth.SESSION_COOKIE,'',0)])
                 result,cookies=atlas_auth.start(action,data,self._origin(),fid,sid)
-                return self._json(result,cookies=cookies)
+                return self._json(result,cookies=[*cookies,demo_session.cookie()] if result.get('redirect') else cookies)
 
             static={'/assets/app.css':('assets/app.css','text/css; charset=utf-8'),
                     '/assets/app.js':('assets/app.js','text/javascript; charset=utf-8'),
@@ -391,7 +440,7 @@ class Handler(BaseHTTPRequestHandler):
             if method=='GET' and path in static:
                 if path.startswith('/source/'):atlas_auth.require_user(sid)
                 file,mime=static[path];return self._text(ROOT/file,mime)
-            user_id=atlas_auth.require_user(sid) if path.startswith('/api/') else None
+            user_id=(demo if demo else atlas_auth.require_user(sid)) if path.startswith('/api/') else None
             if method=='GET' and path=='/api/status':
                 return self._json({'configured':all(read_credentials().values()),'feed':ALPACA_FEED,
                     'note':'IEX is a single exchange, not consolidated US market data. Prices may be stale outside market hours.'})
@@ -412,23 +461,27 @@ class Handler(BaseHTTPRequestHandler):
             if method=='GET' and path=='/api/watchlist':return self._json({'symbols':watchlist_list(user_id)})
             if method=='GET' and path=='/api/quotes':
                 syms=one('symbols')
-                symbols=[s for s in syms.split(',') if s] if syms else watchlist_list(user_id)
+                symbols=syms.split(',') if syms else watchlist_list(user_id)
+                if demo and len(symbols)>demo_session.MAX_SYMBOLS:raise ApiFailure('Too many demo quote symbols.')
                 return self._json(get_quotes(symbols))
             if method=='GET' and path=='/api/sparklines':
                 return self._json(get_sparklines(watchlist_list(user_id)))
             if method=='GET' and path=='/api/history':return self._json(get_history(one('symbol'),one('range','3M')))
             if method=='GET' and path=='/api/news':return self._json(get_news(one('symbol')))
             if method=='POST':
-                self._check_origin(required=cloud_store.enabled())
-                data=self._body()
+                self._check_origin(required=cloud_store.enabled() or bool(demo))
+                data=self._body(limit=1_000_000)
                 if path=='/api/watchlist':
+                    cookies=lambda:[demo.cookie()] if demo else []
                     action=data.get('action')
-                    if action=='add':return self._json(watchlist_add(data.get('symbols'),user_id))
-                    if action=='remove':return self._json(watchlist_remove(data.get('symbol'),user_id))
+                    if action=='add':return self._json(watchlist_add(data.get('symbols'),user_id),cookies=cookies())
+                    if action=='remove':return self._json(watchlist_remove(data.get('symbol'),user_id),cookies=cookies())
                     if action=='import_yahoo':
+                        name=data.get('filename')
+                        if not isinstance(name,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 ._()\-]{0,120}\.csv',name,re.IGNORECASE|re.ASCII):raise ApiFailure('Choose a .csv file.')
                         symbols=yahoo_symbols(data.get('content'))
                         result=watchlist_add(symbols,user_id);result['imported_count']=len(symbols)
-                        return self._json(result)
+                        return self._json(result,cookies=cookies())
                     raise ApiFailure('Unknown watchlist action.')
                 if path.startswith('/api/calculate/'):
                     action=path.split('/')[-1]
@@ -436,7 +489,7 @@ class Handler(BaseHTTPRequestHandler):
             raise ApiFailure('Not found.',404)
         except (calculations.CalculationError,ApiFailure,atlas_auth.AuthError) as e:self._json({'error':str(e)},getattr(e,'status',400))
         except (BrokenPipeError,ConnectionResetError):return
-        except (ValueError,OverflowError) as e:self._json({'error':str(e)},400)
+        except (ValueError,OverflowError,RecursionError):self._json({'error':'Invalid request values.'},400)
         except Exception:
             self._json({'error':'Unexpected server error; see local server logs.'},500)
             raise
